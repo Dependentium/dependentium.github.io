@@ -9,6 +9,9 @@
     --accent: #0969da;
     --github: #0969da;
     --gitlab: #c4501f;
+    --one: #1a7f37;
+    --two: #8250df;
+    --three: #bf8700;
     color-scheme: light dark;
 }
 
@@ -22,6 +25,9 @@
         --accent: #4493f8;
         --github: #4493f8;
         --gitlab: #f08a5d;
+    --one: #2ea043;
+    --two: #8957e5;
+    --three: #bb8009;
     }
 
     /* The charts have a white background: a light frame keeps them readable on the dark page. */
@@ -48,24 +54,219 @@ body {
     padding: 1.5rem 1.25rem 3rem;
 }
 
-header {
+/* ========== Menu and sections ========== */
+
+/* Room for the menu, which stays on top of what a link jumps to. */
+html {
+    scroll-padding-top: 4.5rem;
+}
+
+.menu {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--background);
     border-bottom: 1px solid var(--border);
-    margin-bottom: 1.5rem;
+}
+
+.menu-inner {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.5rem 1.25rem;
+}
+
+.menu a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.menu .brand {
+    font-weight: 700;
+}
+
+.menu-links {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+}
+
+.menu .menu-links a {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.menu .menu-links a:hover {
+    background: var(--surface);
+}
+
+.menu .menu-links a[aria-current] {
+    color: var(--accent);
+    background: var(--surface);
+}
+
+.menu a:focus-visible,
+summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+header {
+    padding: 1.5rem 0 0.5rem;
 }
 
 h1 {
-    font-size: 2rem;
-    margin: 0.5rem 0;
+    font-size: 2.2rem;
+    line-height: 1.2;
+    margin: 0 0 0.75rem;
+}
+
+section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
 }
 
 h2 {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.3rem;
-    margin-top: 2.5rem;
+    font-size: 1.7rem;
+    margin: 0;
 }
 
 h3 {
-    margin: 1.5rem 0 0.5rem;
+    font-size: 1.25rem;
+    margin: 2.25rem 0 0.75rem;
+}
+
+h4 {
+    font-size: 1.05rem;
+    margin: 1.5rem 0 0.25rem;
+}
+
+.lead {
+    margin: 0.25rem 0 1.5rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+/* A source in the overview, with its main numbers. */
+.card {
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.card-github {
+    border-top: 4px solid var(--github);
+}
+
+.card-gitlab {
+    border-top: 4px solid var(--gitlab);
+}
+
+.card h3,
+.card p {
+    margin: 0;
+}
+
+.card ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.card strong {
+    display: block;
+    font-size: 1.5rem;
+    line-height: 1.25;
+}
+
+.card span {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* A part of a section that opens with a click. */
+.panel {
+    margin: 1rem 0;
+    padding: 0 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.panel[open] {
+    padding-bottom: 1.25rem;
+}
+
+.panel > summary {
+    margin: 0 -1.25rem;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.panel > summary:hover {
+    color: var(--accent);
+}
+
+.panel th,
+.panel figure {
+    background: var(--background);
+}
+
+.group-title {
+    font-size: 1.1rem;
+}
+
+.group-count,
+.badge {
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.group-text {
+    display: block;
+    margin-left: 1.1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 400;
+}
+
+.scroll {
+    overflow-x: auto;
+}
+
+/* On a phone the four links of the menu take the whole width. */
+@media (max-width: 600px) {
+    .menu .brand {
+        display: none;
+    }
+
+    .menu-inner {
+        padding: 0.5rem;
+    }
+
+    .menu .menu-links a {
+        padding: 0.3rem 0.6rem;
+    }
+
+    .card strong {
+        font-size: 1.2rem;
+    }
 }
 
 .intro {
@@ -120,8 +321,13 @@ td.number {
     white-space: nowrap;
 }
 
-.chart {
+.chart + .chart {
     margin-top: 2rem;
+    border-top: 1px solid var(--border);
+}
+
+.chart p {
+    margin: 0 0 0.75rem;
 }
 
 figure {
@@ -138,11 +344,6 @@ figure img {
     height: auto;
 }
 
-.missing {
-    color: var(--muted);
-    font-style: italic;
-}
-
 footer {
     border-top: 1px solid var(--border);
     margin-top: 3rem;
@@ -155,21 +356,6 @@ a {
 
 /* ========== How the collection works ========== */
 
-.terms {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.25rem 1rem;
-    max-width: 75ch;
-}
-
-.terms dt {
-    font-weight: 600;
-}
-
-.terms dd {
-    margin: 0;
-}
-
 .steps,
 .common {
     max-width: 90ch;
@@ -179,8 +365,14 @@ a {
     margin-bottom: 1.25rem;
 }
 
-.steps h4 {
+.steps h5 {
+    font-size: 1rem;
     margin: 0.5rem 0 0.25rem;
+}
+
+/* With JavaScript, the pressed button already says which source it is. */
+#step-buttons:not([hidden]) ~ .steps-panel h4 {
+    display: none;
 }
 
 .steps figure,
@@ -298,41 +490,55 @@ a {
     }
 }
 
-/* ========== Interactive chart (js/charts.js) ========== */
+/* ========== Interactive charts (js/charts.js) ========== */
 
-.chart-widget {
-    margin: 1rem 0 2rem;
-    padding: 0.75rem 1rem 1rem;
-    background: var(--surface);
+.plot {
+    padding: 0.75rem 1rem;
+    background: var(--background);
     border: 1px solid var(--border);
     border-radius: 6px;
 }
 
-.chart-widget h3 {
-    margin-top: 0.25rem;
+/* Without JavaScript: the images are below. */
+.plot:empty {
+    display: none;
+}
+
+.plot .note {
+    margin: 0 0 0.25rem;
 }
 
 .chart-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 1.5rem;
+    gap: 0.5rem 1.25rem;
+    margin-bottom: 0.75rem;
 }
 
 .chart-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
 }
 
 .chart-button {
     font: inherit;
-    font-size: 0.9rem;
-    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    padding: 0.2rem 0.7rem;
     color: var(--text);
     background: var(--background);
     border: 1px solid var(--border);
     border-radius: 999px;
     cursor: pointer;
+}
+
+.chart-button:hover:enabled {
+    border-color: var(--accent);
+}
+
+.chart-button:disabled {
+    opacity: 0.4;
+    cursor: default;
 }
 
 .chart-button[aria-pressed="true"] {
@@ -341,34 +547,140 @@ a {
     border-color: var(--accent);
 }
 
+.legend-button,
+.legend-button[aria-pressed="true"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border);
+}
+
+.legend-button[aria-pressed="false"] {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.legend-button[aria-pressed="false"] .legend-swatch {
+    opacity: 0.25;
+}
+
+.legend-swatch {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 2px;
+}
+
 .chart-button:focus-visible,
-.bar-row:focus-visible {
+.bar-row:focus-visible,
+.plot svg:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
-.chart-legend {
+.color-github { background: var(--github); }
+.color-gitlab { background: var(--gitlab); }
+.color-one { background: var(--one); }
+.color-two { background: var(--two); }
+.color-three { background: var(--three); }
+.stroke-github { stroke: var(--github); }
+.stroke-gitlab { stroke: var(--gitlab); }
+.stroke-one { stroke: var(--one); }
+.stroke-two { stroke: var(--two); }
+.stroke-three { stroke: var(--three); }
+.fill-github { fill: var(--github); }
+.fill-gitlab { fill: var(--gitlab); }
+.fill-one { fill: var(--one); }
+.fill-two { fill: var(--two); }
+.fill-three { fill: var(--three); }
+
+.plot-area {
+    position: relative;
+}
+
+/* A drag to the sides selects a range; up and down still scrolls the page on a touch screen. */
+.plot svg {
+    display: block;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+}
+
+.plot svg text {
+    fill: var(--muted);
+    font-size: 12px;
+}
+
+.plot .grid {
+    stroke: var(--border);
+    opacity: 0.5;
+}
+
+.plot .axis,
+.plot .cross {
+    stroke: var(--muted);
+}
+
+.plot .line {
+    fill: none;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.plot .marker {
+    stroke: var(--background);
+    stroke-width: 2;
+}
+
+.plot .selection {
+    fill: var(--accent);
+    opacity: 0.2;
+}
+
+.tooltip {
+    position: absolute;
+    z-index: 5;
+    max-width: 20rem;
+    padding: 0.4rem 0.7rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.tooltip p.tooltip-title,
+.tooltip p.tooltip-row {
+    margin: 0;
+}
+
+.tooltip-title {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.tooltip-row {
     display: flex;
-    gap: 1rem;
-    font-size: 0.9rem;
-}
-
-.legend-item {
-    display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.5rem;
+    white-space: nowrap;
 }
 
-.legend-swatch {
-    display: inline-block;
+.tooltip-key {
     width: 0.9rem;
-    height: 0.9rem;
+    height: 3px;
     border-radius: 2px;
+}
+
+.tooltip-extra {
+    color: var(--muted);
 }
 
 .bar-row {
     display: grid;
-    grid-template-columns: minmax(8rem, 14rem) 1fr;
+    grid-template-columns: minmax(7rem, 14rem) 1fr;
     gap: 0.75rem;
     align-items: center;
     padding: 0.2rem 0.25rem;
@@ -376,7 +688,7 @@ a {
 }
 
 .bar-row:hover {
-    background: var(--background);
+    background: var(--surface);
 }
 
 .bar-label {
@@ -384,31 +696,32 @@ a {
     font-size: 0.9rem;
 }
 
+.bar-group {
+    display: grid;
+    gap: 2px;
+}
+
 .bar-line {
     display: grid;
-    grid-template-columns: 1fr 5.5rem;
+    grid-template-columns: 1fr 5rem;
     gap: 0.5rem;
     align-items: center;
+    line-height: 1.2;
 }
 
 .bar-track {
-    display: block;
-    height: 0.8rem;
+    height: 0.75rem;
 }
 
 .bar-fill {
     display: block;
     height: 100%;
     min-width: 1px;
-    border-radius: 2px;
+    border-radius: 0 4px 4px 0;
 }
 
-.source-github {
-    background: var(--github);
-}
-
-.source-gitlab {
-    background: var(--gitlab);
+.bar-fill[hidden] {
+    display: none;
 }
 
 .bar-value {
@@ -417,8 +730,32 @@ a {
     font-variant-numeric: tabular-nums;
 }
 
-.chart-detail {
-    min-height: 1.5em;
-    color: var(--muted);
-    font-size: 0.9rem;
+.plot-area.bars {
+    margin-bottom: 0.5rem;
+}
+
+.chart-images {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.chart-table {
+    max-height: 26rem;
+    overflow: auto;
+}
+
+.chart-table th {
+    position: sticky;
+    top: 0;
+}
+
+@media (max-width: 600px) {
+    .plot {
+        padding: 0.6rem 0.5rem;
+    }
+
+    .bar-row {
+        grid-template-columns: 1fr;
+        gap: 0.1rem;
+    }
 }

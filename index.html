@@ -5,16 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nix code in public repositories</title>
 <link rel="stylesheet" href="style.css">
+<script src="js/data.js" defer></script>
 <script src="js/charts.js" defer></script>
+<script src="js/page.js" defer></script>
 </head>
-<body>
+<body id="top">
+<nav class="menu" aria-label="Sections">
+<div class="menu-inner"><a class="brand" href="#top">Dependentium</a><div class="menu-links"><a href="#overview">Overview</a><a href="#collection">How it works</a><a href="#charts">Charts</a></div></div>
+</nav>
 <div class="container">
 <header>
 <h1>Nix code in public repositories</h1>
-<p class="intro">Dependentium collects public GitHub and GitLab repositories that contain .nix files, for a later analysis of the dependencies and known vulnerabilities of Nix packages. This page summarises the two collection sweeps: how many repositories and files each found, how they were collected, and how the files and repositories are distributed.</p>
+<p class="intro">Every public repository with .nix files that we could find on GitHub and gitlab.com, as input for a later analysis of dependencies and known vulnerabilities. This page shows the two datasets and the method behind them.</p>
 </header>
-<section id="key-numbers">
-<h2>Key numbers</h2>
+<section id="overview">
+<h2>Overview</h2>
+<p class="lead">What each collection found, in a few numbers.</p>
+<div class="pair"><div class="card card-github">
+<h3>GitHub</h3>
+<p class="note">Found with code search</p>
+<ul><li><strong>193,328</strong><span>repositories with .nix files</span></li><li><strong>3,266,259</strong><span>.nix files</span></li><li><strong>8.58 GB</strong><span>of .nix code (estimated)</span></li><li><strong>7 d 0 h 9 min</strong><span>to collect it</span></li></ul>
+</div><div class="card card-gitlab">
+<h3>GitLab</h3>
+<p class="note">Found by listing every public project</p>
+<ul><li><strong>19,182</strong><span>repositories with .nix files</span></li><li><strong>2,180,390</strong><span>.nix files</span></li><li><strong>6.44 GB</strong><span>of .nix code</span></li><li><strong>22 h 54 min</strong><span>to collect it</span></li></ul>
+</div></div>
+<p class="note">Values marked (estimated) are computed from the number of files in each size window of code search, not measured file by file.</p>
+<details class="panel"><summary>All the key numbers</summary>
+<div class="scroll">
 <table>
 <thead><tr><th>Measure</th><th>GitHub</th><th>GitLab</th></tr></thead>
 <tbody>
@@ -34,50 +52,73 @@
 <tr><td>Files with unique content (blob SHA)</td><td class="number">60.41 %</td><td class="number">14.81 %</td></tr>
 </tbody>
 </table>
-<p class="note">Values marked (estimated) are computed from the number of files in each size window of code search, not measured file by file.</p>
+</div>
+</details>
+<h3>Monthly sweeps</h3>
+<p class="intro">These are the first datasets of the series. We will run a new sweep of GitHub and another of GitLab every month, to keep the data current and to measure how the use of Nix in public repositories grows over time.</p>
 </section>
 <section id="collection">
-<h2>How the collection works</h2>
-<p>Each platform needs its own method, because GitHub can search code and gitlab.com cannot. Both end in the same kind of data: one record per repository, and one line per .nix file. A few words first:</p>
-<dl class="terms"><dt>.nix file</dt><dd>A file written in the Nix language. It says how to build some software or set up a system.</dd><dt>Flake</dt><dd>A Nix project with a flake.nix file at its root. That file lists what the project needs and builds.</dd><dt>Commit</dt><dd>One saved version of a repository in git, with a unique id.</dd><dt>Tree</dt><dd>The list of every file of a repository at one commit.</dd><dt>Blob SHA</dt><dd>A fingerprint of the content of one file, as git stores it. Two files with the same content have the same blob SHA.</dd><dt>Fork</dt><dd>A copy of another repository, made with the fork button. Forks are not counted.</dd><dt>Default branch</dt><dd>The main line of work of a repository, such as main or master. Only it is read.</dd></dl>
-<h3>GitHub, step by step</h3>
+<h2>How it works</h2>
+<p class="lead">How each platform is covered, what it leaves out and what both datasets share.</p>
+<p>GitHub has code search and gitlab.com has no global one, so each platform needs its own method. The output has the same shape: one record per repository and one line per .nix file.</p>
+<h3>Side by side</h3>
+<div class="scroll"><table>
+<thead><tr><th></th><th>GitHub</th><th>GitLab</th></tr></thead>
+<tbody>
+<tr><td>How candidates are found</td><td>Code search for files that end in .nix, one size range at a time</td><td>Every public project is listed by id; Nix among its languages, or 5 languages, makes it a candidate</td></tr>
+<tr><td>What is listed</td><td>The files that code search returns: path and blob SHA</td><td>The git tree of the last commit of each candidate; later, the blob SHA and size of each file</td></tr>
+<tr><td>Limits of the platform</td><td>At most 1,000 results per query, 10 code searches per minute, files under 384 KB</td><td>No code search across projects, 100 API requests per minute, at most 5 languages per project</td></tr>
+<tr><td>Forks</td><td>Not returned by code search</td><td>Listed by the sweep, then taken out</td></tr>
+<tr><td>Third-party folders</td><td>No rule: 2,164 files under vendor, none under node_modules</td><td>Left out (node_modules, vendor…)</td></tr>
+<tr><td>File sizes</td><td>Estimated from the size ranges</td><td>Measured, except in 19 repositories that git could not read</td></tr>
+<tr><td>Run time</td><td>7 d 0 h 9 min</td><td>22 h 54 min</td></tr>
+<tr><td>Repositories found</td><td>193,328</td><td>19,182</td></tr>
+<tr><td>.nix files found</td><td>3,266,259</td><td>2,180,390</td></tr>
+</tbody>
+</table></div>
+<h3>Step by step</h3>
+<div id="step-buttons" class="chart-group" role="group" aria-label="Source of the steps" hidden></div>
+<div class="steps-panel" data-label="GitHub">
+<h4>GitHub</h4>
 <ol class="steps">
 <li>
-<h4>Search the code for .nix files</h4>
-<p>GitHub code search can find every file that ends in .nix. But one query gives at most 1,000 results, and there are millions of files. So the search asks for one range of file sizes at a time, such as 200 to 309 bytes, from 0 bytes up to 384 KB, the largest file that code search indexes. Each range is chosen to hold about 700 files. A single size with more than 1,000 files is split again: by repository, by file name or by words in the files.</p>
+<h5>Code search, partitioned by file size</h5>
+<p>The query is extension:nix. Code search returns at most 1,000 results per query, so the size range from 0 bytes to 384 KB (only files under that size are indexed) is cut into windows of about 700 files. A single size with more than 1,000 files is split again by repository, file name or words in the content.</p>
 </li>
 <li>
-<h4>Know what code search leaves out</h4>
-<p>Code search only reads the default branch. It does not return forks or archived repositories, and it does not index files of 384 KB or more. That is why this dataset has 0 forks and only 9 archived repositories.</p>
+<h5>What code search leaves out</h5>
+<p>Only default branches are indexed, without archived repositories or files of 384 KB or more, and the results come without forks. Hence 0 forks and only 9 archived repositories in the dataset.</p>
 </li>
 <li>
-<h4>Ask GitHub about each repository</h4>
-<p>While the search goes on, every repository it finds is sent in small batches to the GitHub GraphQL API. The answer gives its stars, dates, languages, license and the last commit of its default branch. The record saves that commit.</p>
+<h5>Metadata through GraphQL</h5>
+<p>Repositories are queried in batches while the search runs: stars, dates, languages, license and the last commit of the default branch, which is saved in the record.</p>
 </li>
 <li>
-<h4>Match the files to the saved commit</h4>
-<p>In the GitHub dataset on this page, the .nix files of a repository are those that code search returned, each with its path and blob SHA. Code search gives no size per file, only how many files fall in each size range, so the sizes are estimated. And its index can lag behind the repository: a path it saw may be gone or changed at the saved commit. In a test download at the saved commits, 43 of 3,409 requests got &quot;not found&quot; (1.3 %). The code now lists the files with git at the saved commit, as on GitLab, so the paths and the commit match.</p>
-<figure class="gif"><img src="img/github_file_commit_mismatch.gif" alt="A made-up repository: the paths seen by code search on day 1 do not match the commit saved on day 4. The fix lists the files with git at the saved commit." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/github_file_commit_mismatch.gif">Open the animation</a>.</p><figcaption>Why the files must be listed at one fixed commit. The repository is made up.</figcaption></figure>
+<h5>Files against the saved commit</h5>
+<p>In this dataset the .nix files are those that code search returned, as path and blob SHA. There is no size per file, only the count of each size window, so sizes are estimated. The index can also lag behind the repository: in a test download at the saved commits, 43 of 3,409 requests returned 404 (1.3 %). The current code lists the tree with git at the saved commit instead, as on GitLab.</p>
+<figure class="gif"><img src="img/github_file_commit_mismatch.gif" alt="A made-up repository: the paths seen by code search on day 1 do not match the commit saved on day 4. The fix lists the files with git at the saved commit." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/github_file_commit_mismatch.gif">Open the animation</a>.</p><figcaption>The mismatch between the code search index and the saved commit, and its fix (made-up repository).</figcaption></figure>
 </li>
 <li>
-<h4>How long it took</h4>
-<p>The sweep ran for 7 d 0 h 9 min and found 193,328 repositories with 3,266,259 .nix files. GitHub allows 10 code searches per minute, so most of the work time, 76.62 %, was spent waiting for that quota.</p>
+<h5>Run time</h5>
+<p>7 d 0 h 9 min for 193,328 repositories and 3,266,259 .nix files. 76.62 % of the work time went to waiting for the code search quota, 10 requests per minute.</p>
 </li>
 </ol>
-<h3>GitLab, step by step</h3>
+</div>
+<div class="steps-panel" data-label="GitLab">
+<h4>GitLab</h4>
 <ol class="steps">
 <li>
-<h4>Walk every public project, by id</h4>
-<p>gitlab.com has no code search across all projects. So the sweep lists every public project instead. Each project has a number, its id. The ids from the newest, 89,547,270, down to 1 are cut into 4,478 blocks of 20,000 ids. Four workers read four blocks each, and one request brings a page of 100 projects from each of the four blocks.</p>
-<figure class="gif"><img src="img/gitlab_blocks.gif" alt="The range of project ids cut into blocks; four workers each read one page of four blocks per request." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/gitlab_blocks.gif">Open the animation</a>.</p><figcaption>The GitLab sweep reads the ids in blocks. Each worker asks for one page of its four blocks in one request.</figcaption></figure>
+<h5>Every public project, by id</h5>
+<p>The id range, from 89,547,270 down to 1, is cut into 4,478 blocks of 20,000 ids. Four workers take four blocks each, and one GraphQL request brings a page of 100 projects from each of the four.</p>
+<figure class="gif"><img src="img/gitlab_blocks.gif" alt="The range of project ids cut into blocks; four workers each read one page of four blocks per request." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/gitlab_blocks.gif">Open the animation</a>.</p><figcaption>Project ids are read in blocks; one request brings a page of four blocks.</figcaption></figure>
 </li>
 <li>
-<h4>Keep only the likely candidates</h4>
-<p>The listing gives the languages of each project, and GitLab keeps at most 5 of them. A project is a candidate when Nix is one of its languages, or when it has 5 languages: then the list may be cut, and Nix could be the sixth. Projects scheduled for deletion are skipped. Of 7,126,697 public projects, 132,433 were scheduled for deletion and 691,772 were candidates. Test listings of every project found no repository that this rule misses. The estimate is that it misses fewer than about 300 in all of gitlab.com (95 % confidence).</p>
+<h5>Candidates by language</h5>
+<p>GitLab reports at most 5 languages per project. A project is a candidate when Nix is among them, or when it has 5 and the list may be cut. Projects scheduled for deletion are skipped. Of 7,126,697 public projects, 132,433 were scheduled for deletion and 691,772 were candidates. Test listings of every project found no repository that the rule misses; the estimate is fewer than about 300 in all of gitlab.com (95 % confidence).</p>
 </li>
 <li>
-<h4>List the files of each candidate with git</h4>
-<p>For each candidate, git fetches the last commit of the default branch, without the content of any file, and lists its tree. Only the paths that end in .nix are kept. Paths inside folders of third-party code, such as node_modules or vendor, are left out, because they are copies of other projects: 2,570 candidates had only such copies and were dropped. git uses no API quota, so the request limits of GitLab do not slow this step.</p>
+<h5>Trees with git</h5>
+<p>For each candidate, git fetches the last commit of the default branch without blobs and lists its tree. Paths under vendored folders such as node_modules or vendor are dropped, which discards 2,570 candidates that had nothing else. git counts in no API quota.</p>
 <figure class="tree-demo">
 <div class="tree-panels">
 <div class="tree-box"><p class="tree-head">git ls-tree, commit 7be2041</p>
@@ -86,348 +127,213 @@
 <div class="tree-box tree-result"><p class="tree-head">Record: commit 7be2041, .nix paths</p>
 <ol><li style="--i: 2">flake.nix</li><li style="--i: 3">nix/default.nix</li><li style="--i: 4">nix/shell.nix</li></ol></div>
 </div>
-<figcaption>git lists every file of one commit, without downloading any content. Only the paths that end in .nix are kept, and they go into the record together with that commit.</figcaption>
+<figcaption>git fetch --filter=blob:none, then git ls-tree: the .nix paths and their commit, with no file content.</figcaption>
 </figure>
 </li>
 <li>
-<h4>Ask GitLab about each repository</h4>
-<p>Only the candidates with .nix files of their own are repositories. For them, the GitLab GraphQL API gives stars, dates, languages and topics, and the REST API gives the license. The commit and the paths come from git, so they always belong together.</p>
+<h5>Metadata through GraphQL and REST</h5>
+<p>Only for the candidates with .nix files of their own: stars, dates, languages and topics from GraphQL, license from REST. Commit and paths come from the same git fetch, so they always match. For the 112 candidates that do not allow git over HTTP, both were read through the REST API.</p>
 </li>
 <li>
-<h4>From ids to repositories</h4>
-<p>The sweep listed forks like any other project, and they were taken out of the dataset afterwards: 5,554 forks were removed, and 19,182 repositories remain.</p>
-<figure class="gif"><img src="img/gitlab_funnel.gif" alt="A funnel from all the project ids down to the repositories with .nix files, one stage at a time." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/gitlab_funnel.gif">Open the animation</a>.</p><figcaption>How the public projects of gitlab.com end in the repositories with .nix files, stage by stage.</figcaption></figure>
+<h5>Forks removed</h5>
+<p>The sweep listed forks like any other project. 5,554 were removed from the dataset afterwards, and 19,182 repositories remain.</p>
+<figure class="gif"><img src="img/gitlab_funnel.gif" alt="A funnel from all the project ids down to the repositories with .nix files, one stage at a time." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/gitlab_funnel.gif">Open the animation</a>.</p><figcaption>From the public projects of gitlab.com to the repositories with .nix files.</figcaption></figure>
 <table>
 <thead><tr><th>Step</th><th>Projects</th></tr></thead>
 <tbody>
 <tr><td>Public projects listed</td><td class="number">7,126,697</td></tr>
 <tr><td>Scheduled for deletion, skipped</td><td class="number">132,433</td></tr>
-<tr><td>Candidates whose tree was listed</td><td class="number">691,772</td></tr>
+<tr><td>Candidates: Nix listed, or 5 languages</td><td class="number">691,772</td></tr>
 <tr><td>Only third-party .nix files, dropped</td><td class="number">2,570</td></tr>
 <tr><td>Repositories with .nix files (forks included)</td><td class="number">24,736</td></tr>
 </tbody>
 </table>
 </li>
 <li>
-<h4>Record each file with its blob SHA and size</h4>
-<p>After the sweep, git fetched again the saved commit of each repository and read the blob SHA and the size of every .nix path. The dataset has 2,180,390 .nix files with 651,557 distinct contents.</p>
+<h5>Blob SHA and size of every file</h5>
+<p>A second pass fetched each saved commit again and read the blob SHA and size of every .nix path: 2,180,390 files, 651,557 distinct blobs. 19 repositories could not be read, so 2,180,390 of the 2,180,525 paths have a SHA and a size.</p>
 </li>
 <li>
-<h4>How long it took</h4>
-<p>The sweep ran for 22 h 54 min. No quota set the pace: listing the trees with git took 58.30 % of the work time of all workers added up.</p>
+<h5>Run time</h5>
+<p>22 h 54 min. No quota set the pace: the git tree listings took 58.30 % of the work time of all workers added up.</p>
 </li>
 </ol>
+</div>
 <h3>What both have in common</h3>
-<ul class="common"><li><strong>One record per repository.</strong> Both sources write one line per repository, with the same keys: name, stars, languages, license, last commit, the list of .nix paths and more. The GitHub dataset here lacks one key, tree_complete, which came later.</li><li><strong>One saved commit per repository.</strong> Each record keeps the last commit of the default branch. On GitLab the .nix paths come from the tree of that exact commit, so the list matches one moment of the repository. The GitHub code now does the same; the GitHub dataset on this page is older, and its paths come from code search.</li><li><strong>No forks.</strong> A fork is a copy of another repository, so it is not counted. GitHub code search does not return forks, and on GitLab they were taken out of the dataset.</li><li><strong>Copies of nixpkgs stay.</strong> Some repositories are full copies of nixpkgs, the large collection of Nix packages, pushed as new projects and not as forks. Neither platform marks them as copies, so they stay. On GitLab, 74 of them hold 87.01 % of all .nix files.</li><li><strong>Third-party folders.</strong> On GitLab, .nix files inside node_modules, vendor, bower_components, third_party or third-party are left out. On GitHub there is no such rule, but code search seems not to index those folders (not confirmed).</li><li><strong>Files with a fingerprint.</strong> Every .nix file is recorded with its path and its blob SHA, so identical files can be found. GitLab files also have their exact size in bytes; GitHub sizes are estimated.</li><li><strong>Only public code.</strong> Private projects, other branches and submodules are not read.</li></ul>
-<h3>Side by side</h3>
-<table>
-<thead><tr><th></th><th>GitHub</th><th>GitLab</th></tr></thead>
-<tbody>
-<tr><td>How candidates are found</td><td>Code search for files that end in .nix, one size range at a time</td><td>Every public project is listed by id; Nix among its languages, or 5 languages, makes it a candidate</td></tr>
-<tr><td>What is listed</td><td>The files that code search returns: path and blob SHA</td><td>The git tree of the last commit of each candidate; later, the blob SHA and size of each file</td></tr>
-<tr><td>Limits of the platform</td><td>At most 1,000 results per query, 10 code searches per minute, files under 384 KB</td><td>No code search across projects, 100 API requests per minute, at most 5 languages per project</td></tr>
-<tr><td>Forks</td><td>Not returned by code search</td><td>Listed by the sweep, then taken out</td></tr>
-<tr><td>Third-party folders</td><td>No rule (probably not indexed)</td><td>Left out (node_modules, vendor…)</td></tr>
-<tr><td>File sizes</td><td>Estimated from the size ranges</td><td>Measured for every file</td></tr>
-<tr><td>Run time</td><td>7 d 0 h 9 min</td><td>22 h 54 min</td></tr>
-<tr><td>Repositories found</td><td>193,328</td><td>19,182</td></tr>
-<tr><td>.nix files found</td><td>3,266,259</td><td>2,180,390</td></tr>
-</tbody>
-</table>
-</section>
-<section id="aggregates">
-<h2>Files and repositories</h2>
-<div id="chart" class="chart-widget" hidden></div>
-<script type="application/json" id="chart-data">{"sources": ["GitHub", "GitLab"], "metrics": [{"key": "names", "label": "File names", "note": "Share of all .nix files, top 10 names", "unit": "files", "series": {"GitHub": [["default.nix", 31.84, 1039949], ["package.nix", 10.98, 358530], ["flake.nix", 5.14, 167965], ["shell.nix", 1.27, 41358], ["configuration.nix", 1.07, 34857], ["hardware-configuration.nix", 0.92, 30017], ["home.nix", 0.74, 24141], ["replit.nix", 0.43, 14205], ["packages.nix", 0.34, 11241], ["git.nix", 0.32, 10438]], "GitLab": [["default.nix", 52.46, 1143747], ["package.nix", 20.13, 438967], ["flake.nix", 0.6, 13141], ["gemset.nix", 0.38, 8343], ["deps.nix", 0.31, 6766], ["shell.nix", 0.3, 6514], ["wrapper.nix", 0.2, 4390], ["generic.nix", 0.18, 4026], ["common.nix", 0.16, 3402], ["configuration.nix", 0.15, 3292]]}}, {"key": "languages", "label": "Languages", "note": "Share of repositories by primary language, top 10", "unit": "repositories", "series": {"GitHub": [["Nix", 23.66, 45743], ["Rust", 14.47, 27966], ["Python", 9.63, 18615], ["TypeScript", 8.19, 15830], ["Go", 4.39, 8480], ["JavaScript", 4.22, 8149], ["Haskell", 3.62, 6991], ["C++", 3.54, 6848], ["Shell", 3.43, 6625], ["C", 3.23, 6238]], "GitLab": [["Nix", 24.13, 4629], ["Rust", 12.29, 2357], ["Python", 9.19, 1762], ["JavaScript", 6.63, 1271], ["C", 4.85, 931], ["Haskell", 4.48, 860], ["C++", 4.3, 824], ["Shell", 3.68, 706], ["TypeScript", 3.44, 659], ["Go", 3.43, 657]]}}, {"key": "stars", "label": "Stars", "note": "Share of repositories by number of stars", "unit": "repositories", "series": {"GitHub": [["0 stars", 59.35, 114740], ["1 stars", 13.73, 26543], ["2-9 stars", 16.01, 30949], ["10-99 stars", 7.72, 14916], ["100-999 stars", 2.41, 4658], ["1k-9.9k stars", 0.67, 1300], [">=10k stars", 0.11, 222]], "GitLab": [["0 stars", 90.26, 17314], ["1 stars", 5.9, 1131], ["2-9 stars", 2.94, 563], ["10-99 stars", 0.79, 151], ["100-999 stars", 0.11, 22], ["1k-9.9k stars", 0.01, 1], [">=10k stars", 0.0, 0]]}}]}</script>
-<h3>Top file names</h3>
-<div class="pair">
-<div>
-<p class="note">GitHub</p>
-<table>
-<thead><tr><th>Name</th><th>Files</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>default.nix</td><td class="number">1,039,949</td><td class="number">31.84 %</td></tr>
-<tr><td>package.nix</td><td class="number">358,530</td><td class="number">10.98 %</td></tr>
-<tr><td>flake.nix</td><td class="number">167,965</td><td class="number">5.14 %</td></tr>
-<tr><td>shell.nix</td><td class="number">41,358</td><td class="number">1.27 %</td></tr>
-<tr><td>configuration.nix</td><td class="number">34,857</td><td class="number">1.07 %</td></tr>
-<tr><td>hardware-configuration.nix</td><td class="number">30,017</td><td class="number">0.92 %</td></tr>
-<tr><td>home.nix</td><td class="number">24,141</td><td class="number">0.74 %</td></tr>
-<tr><td>replit.nix</td><td class="number">14,205</td><td class="number">0.43 %</td></tr>
-<tr><td>packages.nix</td><td class="number">11,241</td><td class="number">0.34 %</td></tr>
-<tr><td>git.nix</td><td class="number">10,438</td><td class="number">0.32 %</td></tr>
-</tbody>
-</table>
-</div>
-<div>
-<p class="note">GitLab</p>
-<table>
-<thead><tr><th>Name</th><th>Files</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>default.nix</td><td class="number">1,143,747</td><td class="number">52.46 %</td></tr>
-<tr><td>package.nix</td><td class="number">438,967</td><td class="number">20.13 %</td></tr>
-<tr><td>flake.nix</td><td class="number">13,141</td><td class="number">0.60 %</td></tr>
-<tr><td>gemset.nix</td><td class="number">8,343</td><td class="number">0.38 %</td></tr>
-<tr><td>deps.nix</td><td class="number">6,766</td><td class="number">0.31 %</td></tr>
-<tr><td>shell.nix</td><td class="number">6,514</td><td class="number">0.30 %</td></tr>
-<tr><td>wrapper.nix</td><td class="number">4,390</td><td class="number">0.20 %</td></tr>
-<tr><td>generic.nix</td><td class="number">4,026</td><td class="number">0.18 %</td></tr>
-<tr><td>common.nix</td><td class="number">3,402</td><td class="number">0.16 %</td></tr>
-<tr><td>configuration.nix</td><td class="number">3,292</td><td class="number">0.15 %</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-<h3>Top primary languages</h3>
-<div class="pair">
-<div>
-<p class="note">GitHub</p>
-<table>
-<thead><tr><th>Name</th><th>Repositories</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>Nix</td><td class="number">45,743</td><td class="number">23.66 %</td></tr>
-<tr><td>Rust</td><td class="number">27,966</td><td class="number">14.47 %</td></tr>
-<tr><td>Python</td><td class="number">18,615</td><td class="number">9.63 %</td></tr>
-<tr><td>TypeScript</td><td class="number">15,830</td><td class="number">8.19 %</td></tr>
-<tr><td>Go</td><td class="number">8,480</td><td class="number">4.39 %</td></tr>
-<tr><td>JavaScript</td><td class="number">8,149</td><td class="number">4.22 %</td></tr>
-<tr><td>Haskell</td><td class="number">6,991</td><td class="number">3.62 %</td></tr>
-<tr><td>C++</td><td class="number">6,848</td><td class="number">3.54 %</td></tr>
-<tr><td>Shell</td><td class="number">6,625</td><td class="number">3.43 %</td></tr>
-<tr><td>C</td><td class="number">6,238</td><td class="number">3.23 %</td></tr>
-</tbody>
-</table>
-</div>
-<div>
-<p class="note">GitLab</p>
-<table>
-<thead><tr><th>Name</th><th>Repositories</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>Nix</td><td class="number">4,629</td><td class="number">24.13 %</td></tr>
-<tr><td>Rust</td><td class="number">2,357</td><td class="number">12.29 %</td></tr>
-<tr><td>Python</td><td class="number">1,762</td><td class="number">9.19 %</td></tr>
-<tr><td>JavaScript</td><td class="number">1,271</td><td class="number">6.63 %</td></tr>
-<tr><td>C</td><td class="number">931</td><td class="number">4.85 %</td></tr>
-<tr><td>Haskell</td><td class="number">860</td><td class="number">4.48 %</td></tr>
-<tr><td>C++</td><td class="number">824</td><td class="number">4.30 %</td></tr>
-<tr><td>Shell</td><td class="number">706</td><td class="number">3.68 %</td></tr>
-<tr><td>TypeScript</td><td class="number">659</td><td class="number">3.44 %</td></tr>
-<tr><td>Go</td><td class="number">657</td><td class="number">3.43 %</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-<h3>Top licenses</h3>
-<div class="pair">
-<div>
-<p class="note">GitHub</p>
-<table>
-<thead><tr><th>Name</th><th>Repositories</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>MIT</td><td class="number">41,410</td><td class="number">21.42 %</td></tr>
-<tr><td>Apache-2.0</td><td class="number">11,090</td><td class="number">5.74 %</td></tr>
-<tr><td>GPL-3.0</td><td class="number">10,759</td><td class="number">5.57 %</td></tr>
-<tr><td>NOASSERTION</td><td class="number">7,088</td><td class="number">3.67 %</td></tr>
-<tr><td>AGPL-3.0</td><td class="number">4,172</td><td class="number">2.16 %</td></tr>
-<tr><td>BSD-3-Clause</td><td class="number">3,719</td><td class="number">1.92 %</td></tr>
-<tr><td>GPL-2.0</td><td class="number">1,519</td><td class="number">0.79 %</td></tr>
-<tr><td>Unlicense</td><td class="number">1,364</td><td class="number">0.71 %</td></tr>
-<tr><td>MPL-2.0</td><td class="number">1,083</td><td class="number">0.56 %</td></tr>
-<tr><td>CC0-1.0</td><td class="number">668</td><td class="number">0.35 %</td></tr>
-</tbody>
-</table>
-</div>
-<div>
-<p class="note">GitLab</p>
-<table>
-<thead><tr><th>Name</th><th>Repositories</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>mit</td><td class="number">3,272</td><td class="number">17.06 %</td></tr>
-<tr><td>gpl-3.0+</td><td class="number">1,047</td><td class="number">5.46 %</td></tr>
-<tr><td>apache-2.0</td><td class="number">957</td><td class="number">4.99 %</td></tr>
-<tr><td>agpl-3.0</td><td class="number">776</td><td class="number">4.05 %</td></tr>
-<tr><td>bsd-3-clause</td><td class="number">554</td><td class="number">2.89 %</td></tr>
-<tr><td>other</td><td class="number">440</td><td class="number">2.29 %</td></tr>
-<tr><td>gpl-2.0+</td><td class="number">439</td><td class="number">2.29 %</td></tr>
-<tr><td>gpl-3.0</td><td class="number">421</td><td class="number">2.19 %</td></tr>
-<tr><td>unlicense</td><td class="number">182</td><td class="number">0.95 %</td></tr>
-<tr><td>mpl-2.0</td><td class="number">158</td><td class="number">0.82 %</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-<h3>Repositories by stars</h3>
-<div class="pair">
-<div>
-<p class="note">GitHub</p>
-<table>
-<thead><tr><th>Stars</th><th>Repositories</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>0</td><td class="number">114,740</td><td class="number">59.35 %</td></tr>
-<tr><td>1</td><td class="number">26,543</td><td class="number">13.73 %</td></tr>
-<tr><td>2-9</td><td class="number">30,949</td><td class="number">16.01 %</td></tr>
-<tr><td>10-99</td><td class="number">14,916</td><td class="number">7.72 %</td></tr>
-<tr><td>100-999</td><td class="number">4,658</td><td class="number">2.41 %</td></tr>
-<tr><td>1k-9.9k</td><td class="number">1,300</td><td class="number">0.67 %</td></tr>
-<tr><td>&gt;=10k</td><td class="number">222</td><td class="number">0.11 %</td></tr>
-</tbody>
-</table>
-</div>
-<div>
-<p class="note">GitLab</p>
-<table>
-<thead><tr><th>Stars</th><th>Repositories</th><th>Share</th></tr></thead>
-<tbody>
-<tr><td>0</td><td class="number">17,314</td><td class="number">90.26 %</td></tr>
-<tr><td>1</td><td class="number">1,131</td><td class="number">5.90 %</td></tr>
-<tr><td>2-9</td><td class="number">563</td><td class="number">2.94 %</td></tr>
-<tr><td>10-99</td><td class="number">151</td><td class="number">0.79 %</td></tr>
-<tr><td>100-999</td><td class="number">22</td><td class="number">0.11 %</td></tr>
-<tr><td>1k-9.9k</td><td class="number">1</td><td class="number">0.01 %</td></tr>
-<tr><td>&gt;=10k</td><td class="number">0</td><td class="number">0 %</td></tr>
-</tbody>
-</table>
-</div>
-</div>
+<ul class="common"><li><strong>Same record.</strong> One line per repository with the same keys: name, stars, languages, license, last commit, .nix paths and more. The GitHub dataset lacks tree_complete, which was added later.</li><li><strong>One commit per repository.</strong> The last commit of the default branch. On GitLab the paths come from its tree. In the GitHub dataset, which is older than that change, they come from code search.</li><li><strong>No forks.</strong> Code search does not return them, and on GitLab they were removed afterwards.</li><li><strong>Copies of nixpkgs stay.</strong> Full copies pushed as new projects are not marked as forks on either platform. On GitLab, 74 of them hold 87.01 % of all .nix files.</li><li><strong>Vendored code.</strong> On GitLab, paths under node_modules, vendor, bower_components, third_party and third-party are left out. On GitHub there is no such rule: code search returned 2,164 .nix files under vendor, in 246 repositories, and none under the other four.</li><li><strong>Blob SHAs.</strong> Files are saved with their path and blob SHA, so identical files can be counted. GitLab files also have their size in bytes; GitHub sizes are estimated. The paths of 19 GitLab repositories have neither SHA nor size.</li><li><strong>Out of scope.</strong> Private projects, other branches and submodules.</li></ul>
 </section>
 <section id="charts">
 <h2>Charts</h2>
-<div class="chart" id="chart-01">
-<h3>01. Density of .nix files by size</h3>
-<p>Files per byte of size on log-log axes, in the code search size windows.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/01_file_size_density.png" alt="Density of .nix files by size, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/01_file_size_density.png" alt="Density of .nix files by size, GitLab" loading="lazy"></figure></div>
+<p class="lead">Hover for values, drag to zoom and switch scales and sources, or see the original images.</p>
+<details class="panel" id="charts-sizes" open>
+<summary><span class="group-title">File sizes</span><span class="group-count">2 charts</span><span class="group-text">How big the .nix files are.</span></summary>
+<div class="chart" id="chart-density">
+<h4>Density of .nix files by size</h4>
+<p>Files per byte of size, in the size windows of the GitHub code search. Both sources use the same windows.</p>
+<div class="plot" data-chart="density"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/01_file_size_density.png"><img src="charts/github/01_file_size_density.png" alt="Density of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/01_file_size_density.png"><img src="charts/gitlab/01_file_size_density.png" alt="Density of .nix files by size, GitLab" loading="lazy"></a></figure></div>
+<div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/19_file_size_density_linear.png"><img src="charts/github/19_file_size_density_linear.png" alt="Density of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/19_file_size_density_linear.png"><img src="charts/gitlab/19_file_size_density_linear.png" alt="Density of .nix files by size, GitLab" loading="lazy"></a></figure></div>
+<div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/20_file_size_density_logx.png"><img src="charts/github/20_file_size_density_logx.png" alt="Density of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/20_file_size_density_logx.png"><img src="charts/gitlab/20_file_size_density_logx.png" alt="Density of .nix files by size, GitLab" loading="lazy"></a></figure></div>
+<div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/21_file_size_density_logy.png"><img src="charts/github/21_file_size_density_logy.png" alt="Density of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/21_file_size_density_logy.png"><img src="charts/gitlab/21_file_size_density_logy.png" alt="Density of .nix files by size, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-02">
-<h3>02. Cumulative share of .nix files by size</h3>
-<p>Share of all .nix files at or below each size.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/02_file_size_cumulative.png" alt="Cumulative share of .nix files by size, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/02_file_size_cumulative.png" alt="Cumulative share of .nix files by size, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-cumulative">
+<h4>Cumulative share of .nix files by size</h4>
+<p>Share of the files at or below each size, at the end of every size window.</p>
+<div class="plot" data-chart="cumulative"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/02_file_size_cumulative.png"><img src="charts/github/02_file_size_cumulative.png" alt="Cumulative share of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/02_file_size_cumulative.png"><img src="charts/gitlab/02_file_size_cumulative.png" alt="Cumulative share of .nix files by size, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-03">
-<h3>03. Most common file names</h3>
-<p>The 25 most frequent .nix file names and their share of all .nix files.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/03_top_file_names.png" alt="Most common file names, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/03_top_file_names.png" alt="Most common file names, GitLab" loading="lazy"></figure></div>
+</details>
+<details class="panel" id="charts-names">
+<summary><span class="group-title">Names and folders</span><span class="group-count">3 charts</span><span class="group-text">What the files are called and where they sit.</span></summary>
+<div class="chart" id="chart-file-names">
+<h4>Most common file names</h4>
+<p>Share of all .nix files, for the names in the top 25 of either source.</p>
+<div class="plot" data-chart="file-names"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/03_top_file_names.png"><img src="charts/github/03_top_file_names.png" alt="Most common file names, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/03_top_file_names.png"><img src="charts/gitlab/03_top_file_names.png" alt="Most common file names, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-04">
-<h3>04. Depth of .nix files</h3>
-<p>Number of folders between the root of the repository and each .nix file.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/04_path_depth.png" alt="Depth of .nix files, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/04_path_depth.png" alt="Depth of .nix files, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-depth">
+<h4>Depth of .nix files</h4>
+<p>Share of the files by number of folders above them; 0 is the repository root.</p>
+<div class="plot" data-chart="depth"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/04_path_depth.png"><img src="charts/github/04_path_depth.png" alt="Depth of .nix files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/04_path_depth.png"><img src="charts/gitlab/04_path_depth.png" alt="Depth of .nix files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-05">
-<h3>05. Most common first folders</h3>
-<p>The 25 most common top-level folders that hold nested .nix files.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/05_top_folders.png" alt="Most common first folders, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/05_top_folders.png" alt="Most common first folders, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-folders">
+<h4>Most common first folders</h4>
+<p>Share of the files that are not at the root, for the folders in the top 25 of either source.</p>
+<div class="plot" data-chart="folders"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/05_top_folders.png"><img src="charts/github/05_top_folders.png" alt="Most common first folders, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/05_top_folders.png"><img src="charts/gitlab/05_top_folders.png" alt="Most common first folders, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-06">
-<h3>06. Files per repository</h3>
-<p>Repositories by number of .nix files, and the share with at least N files.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/06_files_per_repo.png" alt="Files per repository, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/06_files_per_repo.png" alt="Files per repository, GitLab" loading="lazy"></figure></div>
+</details>
+<details class="panel" id="charts-per-repo">
+<summary><span class="group-title">Files per repository</span><span class="group-count">4 charts</span><span class="group-text">How many .nix files a repository has, and how many are copies.</span></summary>
+<div class="chart" id="chart-files-histogram">
+<h4>Files per repository</h4>
+<p>Repositories per unit of file count, in log bins, so that wide bins do not look bigger than they are.</p>
+<div class="plot" data-chart="files-histogram"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/06_files_per_repo.png"><img src="charts/github/06_files_per_repo.png" alt="Files per repository, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/06_files_per_repo.png"><img src="charts/gitlab/06_files_per_repo.png" alt="Files per repository, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-07">
-<h3>07. Repositories by stars</h3>
-<p>Repositories grouped into bands of stars.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/07_stars_distribution.png" alt="Repositories by stars, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/07_stars_distribution.png" alt="Repositories by stars, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-files-ccdf">
+<h4>Repositories with at least N files</h4>
+<p>Complementary cumulative distribution of the files per repository.</p>
+<div class="plot" data-chart="files-ccdf"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/06_files_per_repo.png"><img src="charts/github/06_files_per_repo.png" alt="Repositories with at least N files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/06_files_per_repo.png"><img src="charts/gitlab/06_files_per_repo.png" alt="Repositories with at least N files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-08">
-<h3>08. Popularity and Nix use</h3>
-<p>.nix files per repository and share with a root flake.nix, per band of stars.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/08_popularity_vs_nix.png" alt="Popularity and Nix use, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/08_popularity_vs_nix.png" alt="Popularity and Nix use, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-files-exact">
+<h4>Repositories by exact number of files</h4>
+<p>Share of the repositories with exactly that many files.</p>
+<div class="plot" data-chart="files-exact"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/22_files_per_repo_counts.png"><img src="charts/github/22_files_per_repo_counts.png" alt="Repositories by exact number of files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/22_files_per_repo_counts.png"><img src="charts/gitlab/22_files_per_repo_counts.png" alt="Repositories by exact number of files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-09">
-<h3>09. Nix entry files</h3>
-<p>Repositories with flake.nix, shell.nix or default.nix at the root, and combinations.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/09_entry_files.png" alt="Nix entry files, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/09_entry_files.png" alt="Nix entry files, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-identical">
+<h4>Identical files</h4>
+<p>The 20 blobs found in the most files, by short SHA and the name that most of the copies have.</p>
+<div class="plot" data-chart="identical"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/16_identical_files.png"><img src="charts/github/16_identical_files.png" alt="Identical files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/16_identical_files.png"><img src="charts/gitlab/16_identical_files.png" alt="Identical files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-10">
-<h3>10. Primary languages</h3>
-<p>The most common primary language of the repositories.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/10_languages.png" alt="Primary languages, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/10_languages.png" alt="Primary languages, GitLab" loading="lazy"></figure></div>
+</details>
+<details class="panel" id="charts-nix-use">
+<summary><span class="group-title">Use of Nix</span><span class="group-count">3 charts</span><span class="group-text">Flakes and other entry files, and the weight of Nix in the code.</span></summary>
+<div class="chart" id="chart-entry-files">
+<h4>Nix entry files</h4>
+<p>Share of the repositories with each entry file, and with each combination of flake.nix, shell.nix and default.nix at the root.</p>
+<div class="plot" data-chart="entry-files"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/09_entry_files.png"><img src="charts/github/09_entry_files.png" alt="Nix entry files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/09_entry_files.png"><img src="charts/gitlab/09_entry_files.png" alt="Nix entry files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-11">
-<h3>11. Topics</h3>
-<p>The most common topics set on the repositories.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/11_topics.png" alt="Topics, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/11_topics.png" alt="Topics, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-popularity">
+<h4>Popularity and Nix use</h4>
+<p>Root flake.nix and files per repository, by band of stars. The upper bands of GitLab hold few repositories. On GitHub the root flake.nix comes here from the repository metadata and not from the paths found by code search, so its share is slightly higher than in the chart of entry files.</p>
+<div class="plot" data-chart="popularity"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/08_popularity_vs_nix.png"><img src="charts/github/08_popularity_vs_nix.png" alt="Popularity and Nix use, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/08_popularity_vs_nix.png"><img src="charts/gitlab/08_popularity_vs_nix.png" alt="Popularity and Nix use, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-12">
-<h3>12. Licenses</h3>
-<p>The most common licenses, with the identifiers that each platform reports.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/12_licenses.png" alt="Licenses, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/12_licenses.png" alt="Licenses, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-nix-share">
+<h4>Share of Nix in the code <span class="badge">GitLab only</span></h4>
+<p>Repositories by the share of Nix in the language statistics of GitLab, which list at most 5 languages.</p>
+<div class="plot" data-chart="nix-share"></div>
+<noscript><div class="pair"><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/24_nix_share.png"><img src="charts/gitlab/24_nix_share.png" alt="Share of Nix in the code, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-13">
-<h3>13. Creation year</h3>
-<p>Repositories by the year they were created.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/13_created_year.png" alt="Creation year, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/13_created_year.png" alt="Creation year, GitLab" loading="lazy"></figure></div>
+</details>
+<details class="panel" id="charts-profile">
+<summary><span class="group-title">Kind of repositories</span><span class="group-count">5 charts</span><span class="group-text">Stars, languages, topics, licenses and flags.</span></summary>
+<div class="chart" id="chart-stars">
+<h4>Repositories by stars</h4>
+<p>Share of the repositories in each band of stars.</p>
+<div class="plot" data-chart="stars"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/07_stars_distribution.png"><img src="charts/github/07_stars_distribution.png" alt="Repositories by stars, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/07_stars_distribution.png"><img src="charts/gitlab/07_stars_distribution.png" alt="Repositories by stars, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-14">
-<h3>14. Last push</h3>
-<p>Repositories by the time since their last push or activity.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/14_last_push.png" alt="Last push, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/14_last_push.png" alt="Last push, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-languages">
+<h4>Languages</h4>
+<p>Primary language, for the top 20 of either source, and the languages that GitLab lists, up to 5 per project.</p>
+<div class="plot" data-chart="languages"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/10_languages.png"><img src="charts/github/10_languages.png" alt="Languages, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/10_languages.png"><img src="charts/gitlab/10_languages.png" alt="Languages, GitLab" loading="lazy"></a></figure></div>
+<div class="pair"><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/23_languages_listed.png"><img src="charts/gitlab/23_languages_listed.png" alt="Languages, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-15">
-<h3>15. Repository flags</h3>
-<p>Share of repositories that are forks, archived, or have a release or a license.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/15_repo_flags.png" alt="Repository flags, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/15_repo_flags.png" alt="Repository flags, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-topics">
+<h4>Topics</h4>
+<p>Share of the repositories with each topic, for the topics in the top 25 of either source.</p>
+<div class="plot" data-chart="topics"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/11_topics.png"><img src="charts/github/11_topics.png" alt="Topics, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/11_topics.png"><img src="charts/gitlab/11_topics.png" alt="Topics, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-16">
-<h3>16. Identical files</h3>
-<p>How many .nix files share the same content (blob SHA).</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/16_identical_files.png" alt="Identical files, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/16_identical_files.png" alt="Identical files, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-licenses">
+<h4>Licenses</h4>
+<p>The 15 most common and the repositories without one. Each platform has its own license identifiers.</p>
+<div class="plot" data-chart="licenses"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/12_licenses.png"><img src="charts/github/12_licenses.png" alt="Licenses, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/12_licenses.png"><img src="charts/gitlab/12_licenses.png" alt="Licenses, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-17">
-<h3>17. Progress of the sweep</h3>
-<p>Files and repositories found along the run time of the sweep.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/17_run_progress.png" alt="Progress of the sweep, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/17_run_progress.png" alt="Progress of the sweep, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-flags">
+<h4>Repository flags</h4>
+<p>GitHub code search leaves out archived repositories. Templates exist only on GitHub; descriptions and topics were counted only for GitLab.</p>
+<div class="plot" data-chart="flags"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/15_repo_flags.png"><img src="charts/github/15_repo_flags.png" alt="Repository flags, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/15_repo_flags.png"><img src="charts/gitlab/15_repo_flags.png" alt="Repository flags, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-18">
-<h3>18. Time per activity</h3>
-<p>Summed time of each activity of the sweep, such as requests and waits.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/18_run_time_split.png" alt="Time per activity, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/18_run_time_split.png" alt="Time per activity, GitLab" loading="lazy"></figure></div>
+</details>
+<details class="panel" id="charts-dates">
+<summary><span class="group-title">Dates</span><span class="group-count">3 charts</span><span class="group-text">When the repositories were created and when they last changed.</span></summary>
+<div class="chart" id="chart-created">
+<h4>Creation year</h4>
+<p>Share of the repositories created in each year. 2026 ends with each collection.</p>
+<div class="plot" data-chart="created"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/13_created_year.png"><img src="charts/github/13_created_year.png" alt="Creation year, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/13_created_year.png"><img src="charts/gitlab/13_created_year.png" alt="Creation year, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-19">
-<h3>19. Density by size, linear axes</h3>
-<p>The density of chart 1 on linear axes, where the true weights show.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/19_file_size_density_linear.png" alt="Density by size, linear axes, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/19_file_size_density_linear.png" alt="Density by size, linear axes, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-last-push">
+<h4>Last push</h4>
+<p>Time since the last push (GitHub) or the last activity (GitLab), at the end of each collection.</p>
+<div class="plot" data-chart="last-push"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/14_last_push.png"><img src="charts/github/14_last_push.png" alt="Last push, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/14_last_push.png"><img src="charts/gitlab/14_last_push.png" alt="Last push, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-20">
-<h3>20. Density by size, log x and linear y</h3>
-<p>The density of chart 1 with a log size axis, which shows its shape.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/20_file_size_density_logx.png" alt="Density by size, log x and linear y, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/20_file_size_density_logx.png" alt="Density by size, log x and linear y, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-last-commit">
+<h4>Last activity and last commit <span class="badge">GitLab only</span></h4>
+<p>Time since the last activity that GitLab reports and since the last commit of the default branch.</p>
+<div class="plot" data-chart="last-commit"></div>
+<noscript><div class="pair"><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/27_last_activity_vs_commit.png"><img src="charts/gitlab/27_last_activity_vs_commit.png" alt="Last activity and last commit, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-21">
-<h3>21. Density by size, linear x and log y</h3>
-<p>The density of chart 1 with a log count axis, which shows the tail.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/21_file_size_density_logy.png" alt="Density by size, linear x and log y, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/21_file_size_density_logy.png" alt="Density by size, linear x and log y, GitLab" loading="lazy"></figure></div>
+</details>
+<details class="panel" id="charts-sweep">
+<summary><span class="group-title">The collection itself</span><span class="group-count">4 charts</span><span class="group-text">How each collection advanced and where its time went.</span></summary>
+<div class="chart" id="chart-progress">
+<h4>Progress of the sweep</h4>
+<p>What each sweep had found along its run. The GitLab counts include the forks removed afterwards.</p>
+<div class="plot" data-chart="progress"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/17_run_progress.png"><img src="charts/github/17_run_progress.png" alt="Progress of the sweep, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/17_run_progress.png"><img src="charts/gitlab/17_run_progress.png" alt="Progress of the sweep, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-22">
-<h3>22. Repositories by exact number of files</h3>
-<p>How many repositories have exactly 1, 2, 3 or more .nix files.</p>
-<div class="pair"><figure><figcaption>GitHub</figcaption><img src="charts/github/22_files_per_repo_counts.png" alt="Repositories by exact number of files, GitHub" loading="lazy"></figure><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/22_files_per_repo_counts.png" alt="Repositories by exact number of files, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-time-split">
+<h4>Time per activity</h4>
+<p>Share of the summed time of all the activities. They run in parallel, so the sum is longer than the run.</p>
+<div class="plot" data-chart="time-split"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/18_run_time_split.png"><img src="charts/github/18_run_time_split.png" alt="Time per activity, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/18_run_time_split.png"><img src="charts/gitlab/18_run_time_split.png" alt="Time per activity, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<h2>GitLab only</h2>
-<div class="chart" id="chart-23">
-<h3>23. Languages listed</h3>
-<p>Languages that GitLab lists for each repository, up to five per project.</p>
-<div class="pair"><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/23_languages_listed.png" alt="Languages listed, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-funnel">
+<h4>Funnel of the sweep <span class="badge">GitLab only</span></h4>
+<p>Projects at each step, as a share of the public projects listed.</p>
+<div class="plot" data-chart="funnel"></div>
+<noscript><div class="pair"><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/25_sweep_funnel.png"><img src="charts/gitlab/25_sweep_funnel.png" alt="Funnel of the sweep, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-24">
-<h3>24. Share of Nix in the code</h3>
-<p>Repositories by the share of Nix among the languages that GitLab reports.</p>
-<div class="pair"><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/24_nix_share.png" alt="Share of Nix in the code, GitLab" loading="lazy"></figure></div>
+<div class="chart" id="chart-by-id">
+<h4>Repositories along the id range <span class="badge">GitLab only</span></h4>
+<p>Repositories with .nix files, forks included, per 1,000 public projects in each million of ids.</p>
+<div class="plot" data-chart="by-id"></div>
+<noscript><div class="pair"><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/26_repos_by_id.png"><img src="charts/gitlab/26_repos_by_id.png" alt="Repositories along the id range, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
-<div class="chart" id="chart-25">
-<h3>25. Funnel of the sweep</h3>
-<p>From the public projects listed to the repositories with .nix files, step by step.</p>
-<div class="pair"><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/25_sweep_funnel.png" alt="Funnel of the sweep, GitLab" loading="lazy"></figure></div>
-</div>
-<div class="chart" id="chart-26">
-<h3>26. Repositories along the id range</h3>
-<p>Repositories with .nix files per thousand public projects, by id.</p>
-<div class="pair"><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/26_repos_by_id.png" alt="Repositories along the id range, GitLab" loading="lazy"></figure></div>
-</div>
-<div class="chart" id="chart-27">
-<h3>27. Last activity and last commit</h3>
-<p>Repositories by time since the last activity and since the last commit.</p>
-<div class="pair"><figure><figcaption>GitLab</figcaption><img src="charts/gitlab/27_last_activity_vs_commit.png" alt="Last activity and last commit, GitLab" loading="lazy"></figure></div>
-</div>
+</details>
 </section>
 <footer>
 <p>GitHub: generated from summary.json of github-2026-11-11-122244.</p><p>GitLab: generated from summary.json of gitlab-2026-11-27-120106_clean_of_forks.</p>
