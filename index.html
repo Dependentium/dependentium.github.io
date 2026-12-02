@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nix code in public repositories</title>
 <link rel="stylesheet" href="style.css">
+<script src="js/charts.js" defer></script>
 </head>
 <body>
 <div class="container">
@@ -36,29 +37,108 @@
 <p class="note">Values marked (estimated) are computed from the number of files in each size window of code search, not measured file by file.</p>
 </section>
 <section id="collection">
-<h2>How the data was collected</h2>
-<div class="pair">
-<div>
-<h3>GitHub</h3>
-<p>The GitHub sweep walked GitHub code search for files with the .nix extension, window by window of file size, from a few bytes up to the 384 KB limit of code search, and classified every repository found with the GitHub API. Code search leaves out forks and archived repositories. It gives no size per file, only how many files fall in each size window, so the mean and total size are estimated.</p>
+<h2>How the collection works</h2>
+<p>Each platform needs its own method, because GitHub can search code and gitlab.com cannot. Both end in the same kind of data: one record per repository, and one line per .nix file. A few words first:</p>
+<dl class="terms"><dt>.nix file</dt><dd>A file written in the Nix language. It says how to build some software or set up a system.</dd><dt>Flake</dt><dd>A Nix project with a flake.nix file at its root. That file lists what the project needs and builds.</dd><dt>Commit</dt><dd>One saved version of a repository in git, with a unique id.</dd><dt>Tree</dt><dd>The list of every file of a repository at one commit.</dd><dt>Blob SHA</dt><dd>A fingerprint of the content of one file, as git stores it. Two files with the same content have the same blob SHA.</dd><dt>Fork</dt><dd>A copy of another repository, made with the fork button. Forks are not counted.</dd><dt>Default branch</dt><dd>The main line of work of a repository, such as main or master. Only it is read.</dd></dl>
+<h3>GitHub, step by step</h3>
+<ol class="steps">
+<li>
+<h4>Search the code for .nix files</h4>
+<p>GitHub code search can find every file that ends in .nix. But one query gives at most 1,000 results, and there are millions of files. So the search asks for one range of file sizes at a time, such as 200 to 309 bytes, from 0 bytes up to 384 KB, the largest file that code search indexes. Each range is chosen to hold about 700 files. A single size with more than 1,000 files is split again: by repository, by file name or by words in the files.</p>
+</li>
+<li>
+<h4>Know what code search leaves out</h4>
+<p>Code search only reads the default branch. It does not return forks or archived repositories, and it does not index files of 384 KB or more. That is why this dataset has 0 forks and only 9 archived repositories.</p>
+</li>
+<li>
+<h4>Ask GitHub about each repository</h4>
+<p>While the search goes on, every repository it finds is sent in small batches to the GitHub GraphQL API. The answer gives its stars, dates, languages, license and the last commit of its default branch. The record saves that commit.</p>
+</li>
+<li>
+<h4>Match the files to the saved commit</h4>
+<p>In the GitHub dataset on this page, the .nix files of a repository are those that code search returned, each with its path and blob SHA. Code search gives no size per file, only how many files fall in each size range, so the sizes are estimated. And its index can lag behind the repository: a path it saw may be gone or changed at the saved commit. In a test download at the saved commits, 43 of 3,409 requests got &quot;not found&quot; (1.3 %). The code now lists the files with git at the saved commit, as on GitLab, so the paths and the commit match.</p>
+<figure class="gif"><img src="img/github_file_commit_mismatch.gif" alt="A made-up repository: the paths seen by code search on day 1 do not match the commit saved on day 4. The fix lists the files with git at the saved commit." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/github_file_commit_mismatch.gif">Open the animation</a>.</p><figcaption>Why the files must be listed at one fixed commit. The repository is made up.</figcaption></figure>
+</li>
+<li>
+<h4>How long it took</h4>
+<p>The sweep ran for 7 d 0 h 9 min and found 193,328 repositories with 3,266,259 .nix files. GitHub allows 10 code searches per minute, so most of the work time, 76.62 %, was spent waiting for that quota.</p>
+</li>
+</ol>
+<h3>GitLab, step by step</h3>
+<ol class="steps">
+<li>
+<h4>Walk every public project, by id</h4>
+<p>gitlab.com has no code search across all projects. So the sweep lists every public project instead. Each project has a number, its id. The ids from the newest, 89,547,270, down to 1 are cut into 4,478 blocks of 20,000 ids. Four workers read four blocks each, and one request brings a page of 100 projects from each of the four blocks.</p>
+<figure class="gif"><img src="img/gitlab_blocks.gif" alt="The range of project ids cut into blocks; four workers each read one page of four blocks per request." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/gitlab_blocks.gif">Open the animation</a>.</p><figcaption>The GitLab sweep reads the ids in blocks. Each worker asks for one page of its four blocks in one request.</figcaption></figure>
+</li>
+<li>
+<h4>Keep only the likely candidates</h4>
+<p>The listing gives the languages of each project, and GitLab keeps at most 5 of them. A project is a candidate when Nix is one of its languages, or when it has 5 languages: then the list may be cut, and Nix could be the sixth. Projects scheduled for deletion are skipped. Of 7,126,697 public projects, 132,433 were scheduled for deletion and 691,772 were candidates. Test listings of every project found no repository that this rule misses. The estimate is that it misses fewer than about 300 in all of gitlab.com (95 % confidence).</p>
+</li>
+<li>
+<h4>List the files of each candidate with git</h4>
+<p>For each candidate, git fetches the last commit of the default branch, without the content of any file, and lists its tree. Only the paths that end in .nix are kept. Paths inside folders of third-party code, such as node_modules or vendor, are left out, because they are copies of other projects: 2,570 candidates had only such copies and were dropped. git uses no API quota, so the request limits of GitLab do not slow this step.</p>
+<figure class="tree-demo">
+<div class="tree-panels">
+<div class="tree-box"><p class="tree-head">git ls-tree, commit 7be2041</p>
+<ol><li class="drop" style="--i: 0">README.md</li><li class="drop" style="--i: 1">flake.lock</li><li class="keep" style="--i: 2">flake.nix</li><li class="keep" style="--i: 3">nix/default.nix</li><li class="keep" style="--i: 4">nix/shell.nix</li><li class="drop" style="--i: 5">src/main.rs</li></ol></div>
+<div class="tree-arrow" aria-hidden="true">&rarr;</div>
+<div class="tree-box tree-result"><p class="tree-head">Record: commit 7be2041, .nix paths</p>
+<ol><li style="--i: 2">flake.nix</li><li style="--i: 3">nix/default.nix</li><li style="--i: 4">nix/shell.nix</li></ol></div>
 </div>
-<div>
-<h3>GitLab</h3>
-<p>The GitLab sweep listed every public project of gitlab.com by id, from the newest id down to 1, and skipped the projects scheduled for deletion. A project with Nix among its GitLab languages, or with five languages, was a candidate, and git listed the tree of its default branch; .nix files inside third-party folders such as node_modules or vendor were left out. GitLab lists forks and archived projects, and every file has its real size.</p>
+<figcaption>git lists every file of one commit, without downloading any content. Only the paths that end in .nix are kept, and they go into the record together with that commit.</figcaption>
+</figure>
+</li>
+<li>
+<h4>Ask GitLab about each repository</h4>
+<p>Only the candidates with .nix files of their own are repositories. For them, the GitLab GraphQL API gives stars, dates, languages and topics, and the REST API gives the license. The commit and the paths come from git, so they always belong together.</p>
+</li>
+<li>
+<h4>From ids to repositories</h4>
+<p>The sweep listed forks like any other project, and they were taken out of the dataset afterwards: 5,554 forks were removed, and 19,182 repositories remain.</p>
+<figure class="gif"><img src="img/gitlab_funnel.gif" alt="A funnel from all the project ids down to the repositories with .nix files, one stage at a time." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/gitlab_funnel.gif">Open the animation</a>.</p><figcaption>How the public projects of gitlab.com end in the repositories with .nix files, stage by stage.</figcaption></figure>
 <table>
 <thead><tr><th>Step</th><th>Projects</th></tr></thead>
 <tbody>
 <tr><td>Public projects listed</td><td class="number">7,126,697</td></tr>
 <tr><td>Scheduled for deletion, skipped</td><td class="number">132,433</td></tr>
 <tr><td>Candidates whose tree was listed</td><td class="number">691,772</td></tr>
-<tr><td>Repositories with .nix files</td><td class="number">24,736</td></tr>
+<tr><td>Only third-party .nix files, dropped</td><td class="number">2,570</td></tr>
+<tr><td>Repositories with .nix files (forks included)</td><td class="number">24,736</td></tr>
 </tbody>
 </table>
-</div>
-</div>
+</li>
+<li>
+<h4>Record each file with its blob SHA and size</h4>
+<p>After the sweep, git fetched again the saved commit of each repository and read the blob SHA and the size of every .nix path. The dataset has 2,180,390 .nix files with 651,557 distinct contents.</p>
+</li>
+<li>
+<h4>How long it took</h4>
+<p>The sweep ran for 22 h 54 min. No quota set the pace: listing the trees with git took 58.30 % of the work time of all workers added up.</p>
+</li>
+</ol>
+<h3>What both have in common</h3>
+<ul class="common"><li><strong>One record per repository.</strong> Both sources write one line per repository, with the same keys: name, stars, languages, license, last commit, the list of .nix paths and more. The GitHub dataset here lacks one key, tree_complete, which came later.</li><li><strong>One saved commit per repository.</strong> Each record keeps the last commit of the default branch. On GitLab the .nix paths come from the tree of that exact commit, so the list matches one moment of the repository. The GitHub code now does the same; the GitHub dataset on this page is older, and its paths come from code search.</li><li><strong>No forks.</strong> A fork is a copy of another repository, so it is not counted. GitHub code search does not return forks, and on GitLab they were taken out of the dataset.</li><li><strong>Copies of nixpkgs stay.</strong> Some repositories are full copies of nixpkgs, the large collection of Nix packages, pushed as new projects and not as forks. Neither platform marks them as copies, so they stay. On GitLab, 74 of them hold 87.01 % of all .nix files.</li><li><strong>Third-party folders.</strong> On GitLab, .nix files inside node_modules, vendor, bower_components, third_party or third-party are left out. On GitHub there is no such rule, but code search seems not to index those folders (not confirmed).</li><li><strong>Files with a fingerprint.</strong> Every .nix file is recorded with its path and its blob SHA, so identical files can be found. GitLab files also have their exact size in bytes; GitHub sizes are estimated.</li><li><strong>Only public code.</strong> Private projects, other branches and submodules are not read.</li></ul>
+<h3>Side by side</h3>
+<table>
+<thead><tr><th></th><th>GitHub</th><th>GitLab</th></tr></thead>
+<tbody>
+<tr><td>How candidates are found</td><td>Code search for files that end in .nix, one size range at a time</td><td>Every public project is listed by id; Nix among its languages, or 5 languages, makes it a candidate</td></tr>
+<tr><td>What is listed</td><td>The files that code search returns: path and blob SHA</td><td>The git tree of the last commit of each candidate; later, the blob SHA and size of each file</td></tr>
+<tr><td>Limits of the platform</td><td>At most 1,000 results per query, 10 code searches per minute, files under 384 KB</td><td>No code search across projects, 100 API requests per minute, at most 5 languages per project</td></tr>
+<tr><td>Forks</td><td>Not returned by code search</td><td>Listed by the sweep, then taken out</td></tr>
+<tr><td>Third-party folders</td><td>No rule (probably not indexed)</td><td>Left out (node_modules, vendor…)</td></tr>
+<tr><td>File sizes</td><td>Estimated from the size ranges</td><td>Measured for every file</td></tr>
+<tr><td>Run time</td><td>7 d 0 h 9 min</td><td>22 h 54 min</td></tr>
+<tr><td>Repositories found</td><td>193,328</td><td>19,182</td></tr>
+<tr><td>.nix files found</td><td>3,266,259</td><td>2,180,390</td></tr>
+</tbody>
+</table>
 </section>
 <section id="aggregates">
 <h2>Files and repositories</h2>
+<div id="chart" class="chart-widget" hidden></div>
+<script type="application/json" id="chart-data">{"sources": ["GitHub", "GitLab"], "metrics": [{"key": "names", "label": "File names", "note": "Share of all .nix files, top 10 names", "unit": "files", "series": {"GitHub": [["default.nix", 31.84, 1039949], ["package.nix", 10.98, 358530], ["flake.nix", 5.14, 167965], ["shell.nix", 1.27, 41358], ["configuration.nix", 1.07, 34857], ["hardware-configuration.nix", 0.92, 30017], ["home.nix", 0.74, 24141], ["replit.nix", 0.43, 14205], ["packages.nix", 0.34, 11241], ["git.nix", 0.32, 10438]], "GitLab": [["default.nix", 52.46, 1143747], ["package.nix", 20.13, 438967], ["flake.nix", 0.6, 13141], ["gemset.nix", 0.38, 8343], ["deps.nix", 0.31, 6766], ["shell.nix", 0.3, 6514], ["wrapper.nix", 0.2, 4390], ["generic.nix", 0.18, 4026], ["common.nix", 0.16, 3402], ["configuration.nix", 0.15, 3292]]}}, {"key": "languages", "label": "Languages", "note": "Share of repositories by primary language, top 10", "unit": "repositories", "series": {"GitHub": [["Nix", 23.66, 45743], ["Rust", 14.47, 27966], ["Python", 9.63, 18615], ["TypeScript", 8.19, 15830], ["Go", 4.39, 8480], ["JavaScript", 4.22, 8149], ["Haskell", 3.62, 6991], ["C++", 3.54, 6848], ["Shell", 3.43, 6625], ["C", 3.23, 6238]], "GitLab": [["Nix", 24.13, 4629], ["Rust", 12.29, 2357], ["Python", 9.19, 1762], ["JavaScript", 6.63, 1271], ["C", 4.85, 931], ["Haskell", 4.48, 860], ["C++", 4.3, 824], ["Shell", 3.68, 706], ["TypeScript", 3.44, 659], ["Go", 3.43, 657]]}}, {"key": "stars", "label": "Stars", "note": "Share of repositories by number of stars", "unit": "repositories", "series": {"GitHub": [["0 stars", 59.35, 114740], ["1 stars", 13.73, 26543], ["2-9 stars", 16.01, 30949], ["10-99 stars", 7.72, 14916], ["100-999 stars", 2.41, 4658], ["1k-9.9k stars", 0.67, 1300], [">=10k stars", 0.11, 222]], "GitLab": [["0 stars", 90.26, 17314], ["1 stars", 5.9, 1131], ["2-9 stars", 2.94, 563], ["10-99 stars", 0.79, 151], ["100-999 stars", 0.11, 22], ["1k-9.9k stars", 0.01, 1], [">=10k stars", 0.0, 0]]}}]}</script>
 <h3>Top file names</h3>
 <div class="pair">
 <div>
@@ -351,7 +431,7 @@
 </section>
 <footer>
 <p>GitHub: generated from summary.json of github-2026-11-11-122244.</p><p>GitLab: generated from summary.json of gitlab-2026-11-27-120106_clean_of_forks.</p>
-<p>Generated on 2026-12-01 (UTC).</p>
+<p>Generated on 2026-12-02 (UTC).</p>
 </footer>
 </div>
 </body>
