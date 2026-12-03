@@ -29,11 +29,15 @@
         return value.toLocaleString('en-US', { maximumFractionDigits: digits });
     }
 
-    function formatValue(value, unit) {
+    // ``signed`` is for the differences, which say with + or - if they go up or down.
+    function formatValue(value, unit, signed) {
         if (typeof value !== 'number') {
             return '—';
         }
-        return unit === '%' ? value.toFixed(value !== 0 && value < 0.01 ? 4 : 2) + ' %' : formatNumber(value);
+        const size = Math.abs(value);
+        const sign = value < 0 ? '−' : signed && value > 0 ? '+' : '';
+        const number = unit === '%' ? size.toFixed(size !== 0 && size < 0.01 ? 4 : 2) : formatNumber(size);
+        return sign + number + (signed || unit === '%' ? ' ' + unit : '').trimEnd();
     }
 
     // ``step`` is the distance between the ticks of a linear axis: it says how many decimals tell them apart.
@@ -516,8 +520,11 @@
         const series = shownSeries(view, state);
         const rows = view.categories.map((name, index) => ({ name, index }))
             .filter(({ index }) => series.some((each) => typeof each.values[index] === 'number'));
-        const shown = state.all ? rows : rows.slice(0, BARS_AT_FIRST);
-        const largest = Math.max(...series.flatMap((each) => each.values.map((value) => value || 0))) || 1;
+        // The differences go in the order of their categories, and the last ones can be the biggest: all are shown.
+        const shown = state.all || view.signed ? rows : rows.slice(0, BARS_AT_FIRST);
+        const values = series.flatMap((each) => each.values.map((value) => value || 0));
+        const lowest = Math.min(0, ...values);
+        const span = Math.max(0, ...values) - lowest || 1;
         const holder = make('div', 'plot-area bars');
         shown.forEach(({ name, index }) => {
             const row = make('div', 'bar-row');
@@ -525,17 +532,26 @@
             row.appendChild(make('span', 'bar-label', name));
             const details = series.map((each) => {
                 const value = each.values[index];
+                const text = formatValue(value, view.unit, view.signed);
                 const line = make('div', 'bar-line');
                 const fill = make('span', 'bar-fill color-' + each.color);
                 const track = make('span', 'bar-track');
-                fill.style.width = (100 * (value || 0) / largest) + '%';
+                fill.style.width = (100 * Math.abs(value || 0) / span) + '%';
+                fill.style.marginLeft = (100 * (Math.min(0, value || 0) - lowest) / span) + '%';
+                fill.classList.toggle('negative', value < 0);
                 fill.hidden = !value;
+                if (lowest < 0) {
+                    const zero = make('span', 'bar-zero');
+                    zero.style.left = (-100 * lowest / span) + '%';
+                    track.appendChild(zero);
+                }
                 track.appendChild(fill);
-                line.append(track, make('span', 'bar-value', formatValue(value, view.unit)));
+                line.append(track, make('span', 'bar-value', text));
                 bars.appendChild(line);
                 const count = each.counts && each.counts[index];
-                const extra = typeof count === 'number' ? formatNumber(count) + ' ' + view.count_unit : '';
-                return { color: each.color, name: each.name, value: formatValue(value, view.unit), extra };
+                const note = (each.notes && each.notes[index]) || '';
+                const extra = typeof count === 'number' ? formatNumber(count) + ' ' + view.count_unit : note;
+                return { color: each.color, name: each.name, value: text, extra };
             });
             row.appendChild(bars);
             row.tabIndex = 0;
@@ -558,7 +574,7 @@
             plot.appendChild(make('p', 'note', '—: no figure, because it is outside the top list of that source or ' +
                 'the source does not have it.'));
         }
-        if (rows.length > BARS_AT_FIRST) {
+        if (rows.length > BARS_AT_FIRST && !view.signed) {
             plot.appendChild(makeButton(state.all ? 'Show fewer' : `Show all ${rows.length}`, () => {
                 state.all = !state.all;
                 drawChart(chart);
@@ -572,8 +588,9 @@
         const series = shownSeries(view, state);
         if (view.kind === 'bars') {
             return view.categories.map((name, index) => [name].concat(series.flatMap((each) => {
-                const cells = [formatValue(each.values[index], view.unit)];
-                return each.counts ? cells.concat(formatValue(each.counts[index], '')) : cells;
+                const cells = [formatValue(each.values[index], view.unit, view.signed)];
+                const details = each.counts ? [formatValue(each.counts[index], '')] : [];
+                return cells.concat(details, each.notes ? [each.notes[index] || '—'] : []);
             })));
         }
         const range = state.range || wholeRange(view, state);
@@ -600,8 +617,9 @@
         const { view, state, plot } = chart;
         const series = shownSeries(view, state);
         const heads = view.kind === 'bars'
-            ? ['Name'].concat(series.flatMap((each) => (each.counts ? [each.name, `${each.name}, ${view.count_unit}`]
-                : [each.name])))
+            ? ['Name'].concat(series.flatMap((each) => [each.name].concat(
+                each.counts ? [`${each.name}, ${view.count_unit}`] : [], each.notes ? ['First → second'] : [],
+            )))
             : [view.x.label].concat(series.map((each) => each.name));
         const rows = tableRows(view, state);
         const table = make('table');

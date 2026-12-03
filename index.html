@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nix code in public repositories</title>
+<title>Nix Census: Nix code in public repositories</title>
+<meta name="description" content="Every public repository with .nix files that we could find on GitHub and gitlab.com, as input for a later analysis of dependencies and known vulnerabilities. This page shows the two datasets, the method behind them and what changed between our two GitHub sweeps.">
 <link rel="stylesheet" href="style.css">
 <script src="js/data.js" defer></script>
 <script src="js/charts.js" defer></script>
@@ -11,12 +12,13 @@
 </head>
 <body id="top">
 <nav class="menu" aria-label="Sections">
-<div class="menu-inner"><a class="brand" href="#top">Dependentium</a><div class="menu-links"><a href="#overview">Overview</a><a href="#collection">How it works</a><a href="#charts">Charts</a></div></div>
+<div class="menu-inner"><a class="brand" href="#top">Nix Census</a><div class="menu-links"><a href="#overview">Overview</a><a href="#collection">How it works</a><a href="#charts">Charts</a></div></div>
 </nav>
 <div class="container">
 <header>
-<h1>Nix code in public repositories</h1>
-<p class="intro">Every public repository with .nix files that we could find on GitHub and gitlab.com, as input for a later analysis of dependencies and known vulnerabilities. This page shows the two datasets and the method behind them.</p>
+<h1>Nix Census: Nix code in public repositories</h1>
+<p class="intro">Every public repository with .nix files that we could find on GitHub and gitlab.com, as input for a later analysis of dependencies and known vulnerabilities. This page shows the two datasets, the method behind them and what changed between our two GitHub sweeps.</p>
+<p class="note">This census is one part of Dependentium, a research project on Nix packages, their dependencies and their known vulnerabilities over time.</p>
 </header>
 <section id="overview">
 <h2>Overview</h2>
@@ -24,56 +26,68 @@
 <div class="pair"><div class="card card-github">
 <h3>GitHub</h3>
 <p class="note">Found with code search</p>
-<ul><li><strong>193,328</strong><span>repositories with .nix files</span></li><li><strong>3,266,259</strong><span>.nix files</span></li><li><strong>8.58 GB</strong><span>of .nix code (estimated)</span></li><li><strong>7 d 0 h 9 min</strong><span>to collect it</span></li></ul>
+<ul><li><strong>196,811</strong><span>repositories with .nix files</span></li><li><strong>3,489,824</strong><span>.nix files</span></li><li><strong>8.75 GB</strong><span>of .nix code (estimated)</span></li><li><strong>6 d 21 h 11 min</strong><span>to collect it</span></li></ul>
 </div><div class="card card-gitlab">
 <h3>GitLab</h3>
 <p class="note">Found by listing every public project</p>
-<ul><li><strong>19,182</strong><span>repositories with .nix files</span></li><li><strong>2,180,390</strong><span>.nix files</span></li><li><strong>6.44 GB</strong><span>of .nix code</span></li><li><strong>22 h 54 min</strong><span>to collect it</span></li></ul>
+<ul><li><strong>19,182</strong><span>repositories with .nix files</span></li><li><strong>2,180,525</strong><span>.nix files</span></li><li><strong>6.44 GB</strong><span>of .nix code</span></li><li><strong>22 h 54 min</strong><span>to collect it</span></li></ul>
 </div></div>
-<p class="note">Values marked (estimated) are computed from the number of files in each size window of code search, not measured file by file.</p>
+<p class="note">Values marked (estimated) are computed from the number of files in each size window of code search, not measured file by file. The sizes, names and blob SHAs of GitHub refer to the 3,300,231 files that the search saw, not to the 3,489,824 of the git trees.</p>
 <details class="panel"><summary>All the key numbers</summary>
 <div class="scroll">
 <table>
 <thead><tr><th>Measure</th><th>GitHub</th><th>GitLab</th></tr></thead>
 <tbody>
-<tr><td>Repositories with .nix files</td><td class="number">193,328</td><td class="number">19,182</td></tr>
-<tr><td>.nix files</td><td class="number">3,266,259</td><td class="number">2,180,390</td></tr>
-<tr><td>Total size of .nix files</td><td class="number">8.58 GB (estimated)</td><td class="number">6.44 GB</td></tr>
-<tr><td>Mean size of a .nix file</td><td class="number">2,628 bytes (estimated)</td><td class="number">2,953 bytes</td></tr>
-<tr><td>Sweep start (UTC)</td><td class="number">2026-11-11 11:22</td><td class="number">2026-11-27 11:01</td></tr>
-<tr><td>Sweep end (UTC)</td><td class="number">2026-11-18 11:32</td><td class="number">2026-11-28 09:56</td></tr>
-<tr><td>Sweep duration</td><td class="number">7 d 0 h 9 min</td><td class="number">22 h 54 min</td></tr>
+<tr><td>Repositories with .nix files</td><td class="number">196,811</td><td class="number">19,182</td></tr>
+<tr><td>.nix files in the git trees</td><td class="number">3,489,824</td><td class="number">2,180,525</td></tr>
+<tr><td>.nix files seen by code search</td><td class="number">3,300,231</td><td class="number">—</td></tr>
+<tr><td>Total size of .nix files</td><td class="number">8.75 GB (estimated)</td><td class="number">6.44 GB</td></tr>
+<tr><td>Mean size of a .nix file</td><td class="number">2,651 bytes (estimated)</td><td class="number">2,953 bytes</td></tr>
+<tr><td>Sweep start (UTC)</td><td class="number">2026-11-26 08:26</td><td class="number">2026-11-27 11:01</td></tr>
+<tr><td>Sweep end (UTC)</td><td class="number">2026-12-03 05:37</td><td class="number">2026-11-28 09:56</td></tr>
+<tr><td>Sweep duration</td><td class="number">6 d 21 h 11 min</td><td class="number">22 h 54 min</td></tr>
 <tr><td>Forks</td><td class="number">0</td><td class="number">0</td></tr>
-<tr><td>Archived</td><td class="number">9</td><td class="number">782</td></tr>
+<tr><td>Archived</td><td class="number">10</td><td class="number">782</td></tr>
 <tr><td>Median .nix files per repository</td><td class="number">1</td><td class="number">1</td></tr>
-<tr><td>Mean .nix files per repository</td><td class="number">16.88</td><td class="number">113.68</td></tr>
-<tr><td>Repositories with a root flake.nix</td><td class="number">62.21 %</td><td class="number">51.32 %</td></tr>
-<tr><td>Distinct file names</td><td class="number">298,113</td><td class="number">40,663</td></tr>
-<tr><td>Files with unique content (blob SHA)</td><td class="number">60.41 %</td><td class="number">14.81 %</td></tr>
+<tr><td>Mean .nix files per repository</td><td class="number">17.73</td><td class="number">113.68</td></tr>
+<tr><td>Repositories with a root flake.nix</td><td class="number">63.16 %</td><td class="number">51.32 %</td></tr>
+<tr><td>Distinct file names</td><td class="number">306,364</td><td class="number">40,663</td></tr>
+<tr><td>Files with unique content (blob SHA)</td><td class="number">60.67 %</td><td class="number">14.81 %</td></tr>
 </tbody>
 </table>
 </div>
 </details>
-<h3>Monthly sweeps</h3>
-<p class="intro">These are the first datasets of the series. We will run a new sweep of GitHub and another of GitLab every month, to keep the data current and to measure how the use of Nix in public repositories grows over time.</p>
+<h3>Growth between sweeps</h3>
+<p class="intro">We will run a new sweep of GitHub and another of GitLab every month, to keep the data current and to measure how the use of Nix in public repositories grows. GitHub already has two.</p>
+<div class="scroll"><table>
+<thead><tr><th>GitHub</th><th>First sweep (2026-11-11 to 2026-11-18)</th><th>Second sweep (2026-11-26 to 2026-12-03)</th><th>Change</th></tr></thead>
+<tbody>
+<tr><td>Repositories with .nix files</td><td class="number">193,328</td><td class="number">196,811</td><td class="number">+3,483 (+1.8 %)</td></tr>
+<tr><td>.nix files in the records</td><td class="number">3,264,009</td><td class="number">3,489,824</td><td class="number">+225,815 (+6.9 %)</td></tr>
+<tr><td>Root flake.nix, according to GraphQL</td><td class="number">62.89 %</td><td class="number">63.17 %</td><td class="number">+0.28 points</td></tr>
+<tr><td>Repositories created in 2026</td><td class="number">53,450</td><td class="number">56,895</td><td class="number">+3,445 (+6.4 %)</td></tr>
+</tbody>
+</table></div>
+<p class="intro">Most of the extra files are not growth. The first sweep listed the files that code search returned and the second one lists the git trees, which are complete: in the 161,212 repositories whose commit did not change, the first one lacked 173,142 files. Each sweep also misses a small, different part of GitHub: 3,204 repositories are only in the first and 6,674 only in the second, and not all of them were deleted or are new. So +1.8 % of repositories in 15 days is the net difference between two samples of GitHub.</p>
+<p><a href="#charts-growth">See the change in charts</a></p>
 </section>
 <section id="collection">
 <h2>How it works</h2>
 <p class="lead">How each platform is covered, what it leaves out and what both datasets share.</p>
-<p>GitHub has code search and gitlab.com has no global one, so each platform needs its own method. The output has the same shape: one record per repository and one line per .nix file.</p>
+<p>GitHub has code search and gitlab.com has no global one, so each platform needs its own method. The output has the same shape: one record per repository, with the .nix paths of its git tree, and the blob SHAs in a separate file.</p>
 <h3>Side by side</h3>
 <div class="scroll"><table>
 <thead><tr><th></th><th>GitHub</th><th>GitLab</th></tr></thead>
 <tbody>
 <tr><td>How candidates are found</td><td>Code search for files that end in .nix, one size range at a time</td><td>Every public project is listed by id; Nix among its languages, or 5 languages, makes it a candidate</td></tr>
-<tr><td>What is listed</td><td>The files that code search returns: path and blob SHA</td><td>The git tree of the last commit of each candidate; later, the blob SHA and size of each file</td></tr>
+<tr><td>What is listed</td><td>The git tree of the last commit of each repository; the blob SHAs are those of code search</td><td>The git tree of the last commit of each candidate; later, the blob SHA and size of each file</td></tr>
 <tr><td>Limits of the platform</td><td>At most 1,000 results per query, 10 code searches per minute, files under 384 KB</td><td>No code search across projects, 100 API requests per minute, at most 5 languages per project</td></tr>
 <tr><td>Forks</td><td>Not returned by code search</td><td>Listed by the sweep, then taken out</td></tr>
-<tr><td>Third-party folders</td><td>No rule: 2,164 files under vendor, none under node_modules</td><td>Left out (node_modules, vendor…)</td></tr>
-<tr><td>File sizes</td><td>Estimated from the size ranges</td><td>Measured, except in 19 repositories that git could not read</td></tr>
-<tr><td>Run time</td><td>7 d 0 h 9 min</td><td>22 h 54 min</td></tr>
-<tr><td>Repositories found</td><td>193,328</td><td>19,182</td></tr>
-<tr><td>.nix files found</td><td>3,266,259</td><td>2,180,390</td></tr>
+<tr><td>Third-party folders</td><td>No rule: 5,934 files, 4,096 of them under vendor</td><td>Left out (node_modules, vendor…)</td></tr>
+<tr><td>File sizes</td><td>Estimated from the size ranges, for the files that code search saw</td><td>Measured, except in 19 repositories that git could not read</td></tr>
+<tr><td>Run time</td><td>6 d 21 h 11 min</td><td>22 h 54 min</td></tr>
+<tr><td>Repositories found</td><td>196,811</td><td>19,182</td></tr>
+<tr><td>.nix files in the git trees</td><td>3,489,824</td><td>2,180,525</td></tr>
 </tbody>
 </table></div>
 <h3>Step by step</h3>
@@ -87,20 +101,24 @@
 </li>
 <li>
 <h5>What code search leaves out</h5>
-<p>Only default branches are indexed, without archived repositories or files of 384 KB or more, and the results come without forks. Hence 0 forks and only 9 archived repositories in the dataset.</p>
+<p>Only default branches are indexed, without archived repositories or files of 384 KB or more, and the results come without forks. Hence 0 forks and only 10 archived repositories in the dataset. These limits decide which repositories are found, but not the files of each one, which git lists.</p>
 </li>
 <li>
 <h5>Metadata through GraphQL</h5>
 <p>Repositories are queried in batches while the search runs: stars, dates, languages, license and the last commit of the default branch, which is saved in the record.</p>
 </li>
 <li>
-<h5>Files against the saved commit</h5>
-<p>In this dataset the .nix files are those that code search returned, as path and blob SHA. There is no size per file, only the count of each size window, so sizes are estimated. The index can also lag behind the repository: in a test download at the saved commits, 43 of 3,409 requests returned 404 (1.3 %). The current code lists the tree with git at the saved commit instead, as on GitLab.</p>
-<figure class="gif"><img src="img/github_file_commit_mismatch.gif" alt="A made-up repository: the paths seen by code search on day 1 do not match the commit saved on day 4. The fix lists the files with git at the saved commit." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/github_file_commit_mismatch.gif">Open the animation</a>.</p><figcaption>The mismatch between the code search index and the saved commit, and its fix (made-up repository).</figcaption></figure>
+<h5>Files from the tree of the saved commit</h5>
+<p>git fetches the saved commit without blobs and lists its tree, as on GitLab: 3,489,824 .nix files, and the list of every record is complete (tree_complete). Code search lacks at least 203,768 of them. From the 3,300,231 files that the search saw we keep the blob SHA and the size window; there is no size per file, so sizes are estimated. In 29 repositories the saved commit has no .nix file, although the search saw one.</p>
+</li>
+<li>
+<h5>The mismatch of the first sweep</h5>
+<p>The first sweep took the file lists from code search, whose index can be at another commit than the saved one. In a test download of its files at the saved commits, 43 of 3,409 requests returned 404 (1.3 %). In the 161,212 repositories with the same commit in both sweeps, the search lacked 173,142 files of the tree and gave 1,162 that are not in it.</p>
+<figure class="gif"><img src="img/github_file_commit_mismatch.gif" alt="A made-up repository: the paths seen by code search on day 1 do not match the commit saved on day 4. The fix lists the files with git at the saved commit." loading="lazy"><p class="motion-note">This animation is hidden because your system asks for less motion. <a href="img/github_file_commit_mismatch.gif">Open the animation</a>.</p><figcaption>The mismatch of the first sweep between the code search index and the saved commit, and the fix that the second one has (made-up repository).</figcaption></figure>
 </li>
 <li>
 <h5>Run time</h5>
-<p>7 d 0 h 9 min for 193,328 repositories and 3,266,259 .nix files. 76.62 % of the work time went to waiting for the code search quota, 10 requests per minute.</p>
+<p>6 d 21 h 11 min for 196,811 repositories and 3,489,824 .nix files. 60.87 % of the work time went to waiting for the code search quota, 10 requests per minute. The git tree listings took 14.38 %, in parallel with the search, and count in no API quota.</p>
 </li>
 </ol>
 </div>
@@ -160,7 +178,7 @@
 </ol>
 </div>
 <h3>What both have in common</h3>
-<ul class="common"><li><strong>Same record.</strong> One line per repository with the same keys: name, stars, languages, license, last commit, .nix paths and more. The GitHub dataset lacks tree_complete, which was added later.</li><li><strong>One commit per repository.</strong> The last commit of the default branch. On GitLab the paths come from its tree. In the GitHub dataset, which is older than that change, they come from code search.</li><li><strong>No forks.</strong> Code search does not return them, and on GitLab they were removed afterwards.</li><li><strong>Copies of nixpkgs stay.</strong> Full copies pushed as new projects are not marked as forks on either platform. On GitLab, 74 of them hold 87.01 % of all .nix files.</li><li><strong>Vendored code.</strong> On GitLab, paths under node_modules, vendor, bower_components, third_party and third-party are left out. On GitHub there is no such rule: code search returned 2,164 .nix files under vendor, in 246 repositories, and none under the other four.</li><li><strong>Blob SHAs.</strong> Files are saved with their path and blob SHA, so identical files can be counted. GitLab files also have their size in bytes; GitHub sizes are estimated. The paths of 19 GitLab repositories have neither SHA nor size.</li><li><strong>Out of scope.</strong> Private projects, other branches and submodules.</li></ul>
+<ul class="common"><li><strong>Same record.</strong> One line per repository with the same keys: name, stars, languages, license, last commit, .nix paths and more.</li><li><strong>One commit per repository.</strong> The last commit of the default branch. The .nix paths are those of its tree, so both always match.</li><li><strong>No forks.</strong> Code search does not return them, and on GitLab they were removed afterwards.</li><li><strong>Copies of nixpkgs stay.</strong> Full copies pushed as new projects are not marked as forks on either platform. On GitLab, 74 of them hold 87.01 % of all .nix files.</li><li><strong>Vendored code.</strong> On GitLab, paths under node_modules, vendor, bower_components, third_party and third-party are left out. On GitHub there is no such rule: the git trees have 5,934 .nix files under those folders, in 964 repositories, and 4,096 of the files are under vendor. Code search returned only 2,191, all of them under vendor, in 255 repositories.</li><li><strong>Blob SHAs.</strong> Files are saved with their path and blob SHA, so identical files can be counted. On GitHub the SHAs come from code search, so the files that only the git trees have lack one, and sizes are estimated. GitLab files also have their size in bytes, except the paths of 19 repositories, which have neither SHA nor size.</li><li><strong>Out of scope.</strong> Private projects, other branches and submodules.</li></ul>
 </section>
 <section id="charts">
 <h2>Charts</h2>
@@ -169,7 +187,7 @@
 <summary><span class="group-title">File sizes</span><span class="group-count">2 charts</span><span class="group-text">How big the .nix files are.</span></summary>
 <div class="chart" id="chart-density">
 <h4>Density of .nix files by size</h4>
-<p>Files per byte of size, in the size windows of the GitHub code search. Both sources use the same windows.</p>
+<p>Files per byte of size, in the size windows of the GitHub code search. Both sources use the same windows. On GitHub, the files that code search saw.</p>
 <div class="plot" data-chart="density"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/01_file_size_density.png"><img src="charts/github/01_file_size_density.png" alt="Density of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/01_file_size_density.png"><img src="charts/gitlab/01_file_size_density.png" alt="Density of .nix files by size, GitLab" loading="lazy"></a></figure></div>
 <div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/19_file_size_density_linear.png"><img src="charts/github/19_file_size_density_linear.png" alt="Density of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/19_file_size_density_linear.png"><img src="charts/gitlab/19_file_size_density_linear.png" alt="Density of .nix files by size, GitLab" loading="lazy"></a></figure></div>
@@ -178,7 +196,7 @@
 </div>
 <div class="chart" id="chart-cumulative">
 <h4>Cumulative share of .nix files by size</h4>
-<p>Share of the files at or below each size, at the end of every size window.</p>
+<p>Share of the files at or below each size, at the end of every size window. On GitHub, the files that code search saw.</p>
 <div class="plot" data-chart="cumulative"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/02_file_size_cumulative.png"><img src="charts/github/02_file_size_cumulative.png" alt="Cumulative share of .nix files by size, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/02_file_size_cumulative.png"><img src="charts/gitlab/02_file_size_cumulative.png" alt="Cumulative share of .nix files by size, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
@@ -187,19 +205,19 @@
 <summary><span class="group-title">Names and folders</span><span class="group-count">3 charts</span><span class="group-text">What the files are called and where they sit.</span></summary>
 <div class="chart" id="chart-file-names">
 <h4>Most common file names</h4>
-<p>Share of all .nix files, for the names in the top 25 of either source.</p>
+<p>Share of all .nix files, for the names in the top 25 of either source. On GitHub, the files that code search saw.</p>
 <div class="plot" data-chart="file-names"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/03_top_file_names.png"><img src="charts/github/03_top_file_names.png" alt="Most common file names, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/03_top_file_names.png"><img src="charts/gitlab/03_top_file_names.png" alt="Most common file names, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 <div class="chart" id="chart-depth">
 <h4>Depth of .nix files</h4>
-<p>Share of the files by number of folders above them; 0 is the repository root.</p>
+<p>Share of the files by number of folders above them; 0 is the repository root. On GitHub, the files that code search saw.</p>
 <div class="plot" data-chart="depth"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/04_path_depth.png"><img src="charts/github/04_path_depth.png" alt="Depth of .nix files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/04_path_depth.png"><img src="charts/gitlab/04_path_depth.png" alt="Depth of .nix files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 <div class="chart" id="chart-folders">
 <h4>Most common first folders</h4>
-<p>Share of the files that are not at the root, for the folders in the top 25 of either source.</p>
+<p>Share of the files that are not at the root, for the folders in the top 25 of either source. On GitHub, the files that code search saw.</p>
 <div class="plot" data-chart="folders"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/05_top_folders.png"><img src="charts/github/05_top_folders.png" alt="Most common first folders, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/05_top_folders.png"><img src="charts/gitlab/05_top_folders.png" alt="Most common first folders, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
@@ -208,25 +226,25 @@
 <summary><span class="group-title">Files per repository</span><span class="group-count">4 charts</span><span class="group-text">How many .nix files a repository has, and how many are copies.</span></summary>
 <div class="chart" id="chart-files-histogram">
 <h4>Files per repository</h4>
-<p>Repositories per unit of file count, in log bins, so that wide bins do not look bigger than they are.</p>
+<p>Repositories per unit of file count, in log bins, so that wide bins do not look bigger than they are. From the git trees of the saved commits. The 29 GitHub repositories with no .nix file in their saved commit are in the totals, but the chart starts at 1 file.</p>
 <div class="plot" data-chart="files-histogram"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/06_files_per_repo.png"><img src="charts/github/06_files_per_repo.png" alt="Files per repository, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/06_files_per_repo.png"><img src="charts/gitlab/06_files_per_repo.png" alt="Files per repository, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 <div class="chart" id="chart-files-ccdf">
 <h4>Repositories with at least N files</h4>
-<p>Complementary cumulative distribution of the files per repository.</p>
+<p>Complementary cumulative distribution of the files per repository. From the git trees of the saved commits. The 29 GitHub repositories with no .nix file in their saved commit are in the totals, but the chart starts at 1 file.</p>
 <div class="plot" data-chart="files-ccdf"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/06_files_per_repo.png"><img src="charts/github/06_files_per_repo.png" alt="Repositories with at least N files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/06_files_per_repo.png"><img src="charts/gitlab/06_files_per_repo.png" alt="Repositories with at least N files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 <div class="chart" id="chart-files-exact">
 <h4>Repositories by exact number of files</h4>
-<p>Share of the repositories with exactly that many files.</p>
+<p>Share of the repositories with exactly that many files. From the git trees of the saved commits. The 29 GitHub repositories with no .nix file in their saved commit are in the totals, but the chart starts at 1 file.</p>
 <div class="plot" data-chart="files-exact"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/22_files_per_repo_counts.png"><img src="charts/github/22_files_per_repo_counts.png" alt="Repositories by exact number of files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/22_files_per_repo_counts.png"><img src="charts/gitlab/22_files_per_repo_counts.png" alt="Repositories by exact number of files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 <div class="chart" id="chart-identical">
 <h4>Identical files</h4>
-<p>The 20 blobs found in the most files, by short SHA and the name that most of the copies have.</p>
+<p>The 20 blobs found in the most files, by short SHA and the name that most of the copies have. On GitHub, the files that code search saw.</p>
 <div class="plot" data-chart="identical"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/16_identical_files.png"><img src="charts/github/16_identical_files.png" alt="Identical files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/16_identical_files.png"><img src="charts/gitlab/16_identical_files.png" alt="Identical files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
@@ -235,13 +253,13 @@
 <summary><span class="group-title">Use of Nix</span><span class="group-count">3 charts</span><span class="group-text">Flakes and other entry files, and the weight of Nix in the code.</span></summary>
 <div class="chart" id="chart-entry-files">
 <h4>Nix entry files</h4>
-<p>Share of the repositories with each entry file, and with each combination of flake.nix, shell.nix and default.nix at the root.</p>
+<p>Share of the repositories with each entry file, and with each combination of flake.nix, shell.nix and default.nix at the root. From the git trees of the saved commits.</p>
 <div class="plot" data-chart="entry-files"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/09_entry_files.png"><img src="charts/github/09_entry_files.png" alt="Nix entry files, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/09_entry_files.png"><img src="charts/gitlab/09_entry_files.png" alt="Nix entry files, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 <div class="chart" id="chart-popularity">
 <h4>Popularity and Nix use</h4>
-<p>Root flake.nix and files per repository, by band of stars. The upper bands of GitLab hold few repositories. On GitHub the root flake.nix comes here from the repository metadata and not from the paths found by code search, so its share is slightly higher than in the chart of entry files.</p>
+<p>Root flake.nix and files per repository, by band of stars. The upper bands of GitLab hold few repositories.</p>
 <div class="plot" data-chart="popularity"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/08_popularity_vs_nix.png"><img src="charts/github/08_popularity_vs_nix.png" alt="Popularity and Nix use, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/08_popularity_vs_nix.png"><img src="charts/gitlab/08_popularity_vs_nix.png" alt="Popularity and Nix use, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
@@ -311,13 +329,13 @@
 <summary><span class="group-title">The collection itself</span><span class="group-count">4 charts</span><span class="group-text">How each collection advanced and where its time went.</span></summary>
 <div class="chart" id="chart-progress">
 <h4>Progress of the sweep</h4>
-<p>What each sweep had found along its run. The GitLab counts include the forks removed afterwards.</p>
+<p>What each sweep had found along its run. The GitHub files are those that code search saw, and the GitLab counts include the forks removed afterwards. The GitHub size bound falls at the very end: the short last pass of the search starts again at size 0, drawn as 1 byte, to repeat one pending window.</p>
 <div class="plot" data-chart="progress"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/17_run_progress.png"><img src="charts/github/17_run_progress.png" alt="Progress of the sweep, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/17_run_progress.png"><img src="charts/gitlab/17_run_progress.png" alt="Progress of the sweep, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 <div class="chart" id="chart-time-split">
 <h4>Time per activity</h4>
-<p>Share of the summed time of all the activities. They run in parallel, so the sum is longer than the run.</p>
+<p>Share of the summed time of all the activities. They run in parallel, so the sum is longer than the run. On GitHub, classify is the step that asks GraphQL for the metadata and git for the trees.</p>
 <div class="plot" data-chart="time-split"></div>
 <noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/18_run_time_split.png"><img src="charts/github/18_run_time_split.png" alt="Time per activity, GitHub" loading="lazy"></a></figure><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/18_run_time_split.png"><img src="charts/gitlab/18_run_time_split.png" alt="Time per activity, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
@@ -334,10 +352,73 @@
 <noscript><div class="pair"><figure><figcaption>GitLab</figcaption><a href="charts/gitlab/26_repos_by_id.png"><img src="charts/gitlab/26_repos_by_id.png" alt="Repositories along the id range, GitLab" loading="lazy"></a></figure></div></noscript>
 </div>
 </details>
+<details class="panel" id="charts-growth">
+<summary><span class="group-title">Change between the two GitHub sweeps</span><span class="group-count">10 charts</span><span class="group-text">The second sweep minus the first one.</span></summary>
+<div class="chart" id="chart-growth-repositories">
+<h4>Repositories in one sweep only <span class="badge">GitHub only</span></h4>
+<p>To the right, the repositories that only the second sweep has; to the left, those that only the first has. Another 190,049 are in both. They are matched by id, so one found under two names counts once.</p>
+<div class="plot" data-chart="growth-repositories"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_01_repositories.png"><img src="charts/github/diff_01_repositories.png" alt="Repositories in one sweep only, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-sizes">
+<h4>Change in file sizes <span class="badge">GitHub only</span></h4>
+<p>Files that the search saw in each size band. A window that crosses a bound is shared out by its width.</p>
+<div class="plot" data-chart="growth-sizes"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_02_file_sizes.png"><img src="charts/github/diff_02_file_sizes.png" alt="Change in file sizes, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-names">
+<h4>Change in file names <span class="badge">GitHub only</span></h4>
+<p>Files that the search saw with each name, for the names in the top 25 of both sweeps.</p>
+<div class="plot" data-chart="growth-names"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_03_file_names.png"><img src="charts/github/diff_03_file_names.png" alt="Change in file names, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-files">
+<h4>Change in files per repository <span class="badge">GitHub only</span></h4>
+<p>Repositories by number of files: those that code search returned in the first sweep, and the git tree in the second one. Many repositories that seemed to have one file have more. The first sweep has no repository with 0 files, so that row has no relative change.</p>
+<div class="plot" data-chart="growth-files"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_04_files_per_repo.png"><img src="charts/github/diff_04_files_per_repo.png" alt="Change in files per repository, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-entry-files">
+<h4>Change in entry files <span class="badge">GitHub only</span></h4>
+<p>Share of the repositories with each entry file, from the search in the first sweep and from the git trees in the second one. Part of the rise is the complete lists: according to GraphQL, which does not depend on them, the root flake.nix goes from 62.89 % to 63.17 %.</p>
+<div class="plot" data-chart="growth-entry-files"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_05_entry_files.png"><img src="charts/github/diff_05_entry_files.png" alt="Change in entry files, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-stars">
+<h4>Change in stars <span class="badge">GitHub only</span></h4>
+<p>Repositories in each band of stars. Most of the net growth has 0 stars.</p>
+<div class="plot" data-chart="growth-stars"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_06_stars.png"><img src="charts/github/diff_06_stars.png" alt="Change in stars, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-flakes">
+<h4>Change in flakes by stars <span class="badge">GitHub only</span></h4>
+<p>Share of the repositories of each band with a root flake.nix, according to GraphQL in both sweeps. The highest band has only 227 repositories.</p>
+<div class="plot" data-chart="growth-flakes"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_07_flakes_by_stars.png"><img src="charts/github/diff_07_flakes_by_stars.png" alt="Change in flakes by stars, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-languages">
+<h4>Change in languages <span class="badge">GitHub only</span></h4>
+<p>Share of the repositories by primary language, for the languages in the top 20 of both sweeps.</p>
+<div class="plot" data-chart="growth-languages"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_08_languages.png"><img src="charts/github/diff_08_languages.png" alt="Change in languages, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-created">
+<h4>Change in creation year <span class="badge">GitHub only</span></h4>
+<p>Repositories created in each year. Almost all the net growth is repositories created in 2026.</p>
+<div class="plot" data-chart="growth-created"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_09_creation_year.png"><img src="charts/github/diff_09_creation_year.png" alt="Change in creation year, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+<div class="chart" id="chart-growth-time">
+<h4>Change in run time <span class="badge">GitHub only</span></h4>
+<p>Hours of the main activities of the run. Listing the trees with git is new; it runs in parallel with the search, so the second sweep did not take longer.</p>
+<div class="plot" data-chart="growth-time"></div>
+<noscript><div class="pair"><figure><figcaption>GitHub</figcaption><a href="charts/github/diff_10_run_time.png"><img src="charts/github/diff_10_run_time.png" alt="Change in run time, GitHub" loading="lazy"></a></figure></div></noscript>
+</div>
+</details>
 </section>
 <footer>
-<p>GitHub: generated from summary.json of github-2026-11-11-122244.</p><p>GitLab: generated from summary.json of gitlab-2026-11-27-120106_clean_of_forks.</p>
-<p>Generated on 2026-12-02 (UTC).</p>
+<p>GitHub: generated from summary.json of github-2026-12-03.</p><p>GitLab: generated from summary.json of gitlab-2026-11-27-120106_clean_of_forks.</p><p>GitHub, first sweep: generated from summary.json of github-2026-11-11-122244.</p>
+<p>Generated on 2026-12-03 (UTC).</p>
 </footer>
 </div>
 </body>
